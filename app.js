@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.3.0";
+const VERSION="1.3.2";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -240,7 +240,9 @@ document.addEventListener("click",async ev=>{
 function renderTreino(){
   V.who=V.who||me.id;
   const ro=V.who!==me.id,pl=planOf(V.who),st=stateOf(V.who),nm=nameOf(V.who);
-  if(!pl){$("app").innerHTML=`${offbar()}<header class="head"><h1>Treino</h1>${whoChips()}</header><p class="empty">${ro?`O treino de ${esc(nm)} ainda não foi montado.`:"Seu treino ainda não foi montado. O Claude vai montar com base no seu perfil."}</p>`;return}
+  if(!pl){const pf=G.profiles[V.who]||{},F=[["Altura",pf.altura_cm&&pf.altura_cm+" cm"],["Peso",pf.peso_kg&&fmtNum(pf.peso_kg)+" kg"],["Nascimento",pf.nascimento&&fmtDate(pf.nascimento)],["Objetivos",pf.objetivos],["Esportes",pf.esportes],["Dias e tempo",pf.disponibilidade],["Limitações",pf.limitacoes]];
+    $("app").innerHTML=`${offbar()}<header class="head"><h1>Treino</h1>${whoChips()}</header><p class="empty">${ro?`O treino de ${esc(nm)} ainda não foi montado.`:"Seu treino ainda não foi montado. O Claude vai montar com base no seu perfil."}</p>
+<div class="pad"><div class="card"><b>Perfil de ${ro?esc(nm):"você"}</b><ul class="list">${F.map(([k,v])=>`<li><span>${k}</span><span style="white-space:normal;text-align:right">${esc(v||"—")}</span></li>`).join("")}</ul><p class="ref">Mande um print desta tela para o Claude montar o treino.</p></div></div>`;return}
   if(!V.day||(V.day!=="hist"&&!pl.days.some(d=>d.key===V.day)))V.day=todayKey(pl);
   const tabs=[...pl.days.map(d=>[d.key,d.dia.slice(0,3)]),["hist","Histórico"]];
   const head=`${offbar()}<header class="head">${whoChips()}<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-day="${esc(k)}" aria-selected="${V.day===k}">${esc(l)}</button>`).join("")}</div>`;
