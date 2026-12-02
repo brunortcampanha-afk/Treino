@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.0.0";
+const VERSION="1.0.1";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
