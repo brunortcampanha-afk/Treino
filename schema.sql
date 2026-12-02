@@ -88,6 +88,8 @@ create policy "registro proprio" on public.registros for all
 
 -- quem pode entrar
 insert into public.membros (email, nome, modelo) values
-  ('EMAIL_DO_BRUNO', 'Bruno', 'bruno'),
-  ('EMAIL_DO_LUCCA', 'Lucca', null)
+  ('brunortcampanha@gmail.com', 'Bruno', 'bruno')
 on conflict (email) do update set nome = excluded.nome, modelo = excluded.modelo;
+
+-- Para liberar o Lucca (troque pelo e-mail dele):
+-- insert into public.membros (email, nome) values ('EMAIL_DO_LUCCA', 'Lucca');
