@@ -120,7 +120,7 @@ function whoChips(){
 document.addEventListener("click",ev=>{const c=ev.target.closest("[data-who]");if(!c)return;V.who=c.dataset.who;V.day=null;stopTimer();render()});
 
 // ---------- login ----------
-let loginMode=lsGet("loginMode")||"link";
+let loginMode=lsGet("loginMode")||"senha";
 function renderLogin(){
   $("nav").hidden=true;
   const em=esc(lsGet("lastEmail")||"");
