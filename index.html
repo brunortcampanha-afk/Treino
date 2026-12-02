@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treino</title>
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"><p class="empty">Carregando…</p></div>
+<div class="timer" id="timer" role="status" aria-live="polite">
+  <div class="t" id="tt"></div>
+  <div id="tbtns" class="tbtns"></div>
+</div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+<nav class="nav" id="nav" hidden>
+  <button data-tab="home"><span>⌂</span>Início</button>
+  <button data-tab="treino"><span>▶</span>Treino</button>
+  <button data-tab="evo"><span>↗</span>Evolução</button>
+  <button data-tab="perfil"><span>☺</span>Perfil</button>
+</nav>
+<script src="vendor/supabase.js"></script>
+<script src="plans.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
