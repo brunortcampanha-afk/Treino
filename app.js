@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.0.1";
+const VERSION="1.1.0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -104,8 +104,10 @@ function nav(tab){V.tab=tab;stopTimer();render();scrollTo(0,0)}
 $("nav").onclick=ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab==="treino")V.who=me.id;if(b.dataset.tab==="evo")V.who=V.who||me.id;nav(b.dataset.tab)};
 function setNav(){$("nav").hidden=false;$("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===V.tab?"page":"false"))}
 const offbar=()=>`<div class="offline" id="offbar"${online?" hidden":""}>Sem internet: tudo fica salvo no celular e sincroniza depois.</div>`;
+let recovering=false;
 function render(){
   if(!me)return renderLogin();
+  if(recovering)return renderNewPassword();
   if(!myMember())return renderNoAccess();
   if(!G.profiles[me.id])return renderOnboarding();
   setNav();
@@ -118,22 +120,45 @@ function whoChips(){
 document.addEventListener("click",ev=>{const c=ev.target.closest("[data-who]");if(!c)return;V.who=c.dataset.who;V.day=null;stopTimer();render()});
 
 // ---------- login ----------
+let loginMode=lsGet("loginMode")||"link";
 function renderLogin(){
   $("nav").hidden=true;
+  const em=esc(lsGet("lastEmail")||"");
   $("app").innerHTML=`<div class="login"><img class="logo" src="icons/icon-192.png" alt=""><h1 style="margin-top:14px">Treino<small>Bruno &amp; Lucca · força e wake</small></h1>
-<form id="lf"><label class="field"><span>Seu e-mail</span><input id="lemail" type="email" autocomplete="email" required placeholder="voce@email.com" value="${esc(lsGet("lastEmail")||"")}"></label>
-<button class="big" type="submit">Receber link de acesso</button></form>
-<div id="lcode" hidden><p class="ref">Enviamos um e-mail. Toque no link <b>ou</b> digite aqui o código de 6 dígitos (no iPhone, use o código para entrar pelo app instalado).</p>
-<label class="field"><span>Código</span><input id="lotp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
-<button class="btn pri" id="lverify" style="margin-top:10px;width:100%">Entrar com o código</button></div>
+<div class="chips"><button class="chip" data-lm="link" aria-pressed="${loginMode==="link"}">Link no e-mail</button><button class="chip" data-lm="senha" aria-pressed="${loginMode==="senha"}">E-mail e senha</button></div>
+${loginMode==="link"?`<form id="lf"><label class="field"><span>Seu e-mail</span><input id="lemail" type="email" autocomplete="email" required placeholder="voce@email.com" value="${em}"></label>
+<button class="big" type="submit">Receber link de acesso</button></form><p class="ref">Use no Android. No iPhone, escolha <b>E-mail e senha</b>: o app instalado no iPhone não recebe o link do e-mail.</p>`
+:`<form id="sf"><label class="field"><span>Seu e-mail</span><input id="semail" type="email" autocomplete="email" required placeholder="voce@email.com" value="${em}"></label>
+<label class="field"><span>Senha</span><input id="spass" type="password" autocomplete="current-password" minlength="6" required placeholder="mínimo 6 caracteres"></label>
+<button class="big" type="submit">Entrar</button></form>
+<button class="btn" id="signup" style="width:100%">Primeiro acesso: criar minha senha</button>
+<button class="lnk" id="forgot" style="margin-top:8px">Esqueci a senha</button>`}
 <p class="ref" id="lmsg"></p></div>`;
-  $("lf").onsubmit=async ev=>{ev.preventDefault();const email=$("lemail").value.trim();lsSet("lastEmail",email);$("lmsg").textContent="Enviando…";
-    const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-    if(error){$("lmsg").textContent=/rate|seconds/i.test(error.message)?"Muitos pedidos seguidos. Espere um pouco e tente de novo.":"Não deu para enviar: "+error.message;return}
-    $("lmsg").textContent="";$("lcode").hidden=false;$("lotp").focus()};
-  $("lverify").onclick=async()=>{const email=$("lemail").value.trim(),token=$("lotp").value.trim();if(!token)return;
-    $("lmsg").textContent="Verificando…";const {error}=await sb.auth.verifyOtp({email,token,type:"email"});
-    $("lmsg").textContent=error?"Código inválido ou expirado. Peça outro.":""};
+  document.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>{loginMode=b.dataset.lm;lsSet("loginMode",loginMode);renderLogin()});
+  const msg=t=>{$("lmsg").textContent=t};
+  const redirect=location.origin+location.pathname;
+  const errTxt=e=>/rate|seconds/i.test(e.message)?"Muitos pedidos seguidos. Espere um pouco e tente de novo.":/Invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/not confirmed/i.test(e.message)?"Confirme seu e-mail primeiro: abra o e-mail que enviamos e toque no link.":/already registered/i.test(e.message)?"Esse e-mail já tem senha. Use Entrar ou Esqueci a senha.":e.message;
+  if(loginMode==="link"){
+    $("lf").onsubmit=async ev=>{ev.preventDefault();const email=$("lemail").value.trim();lsSet("lastEmail",email);msg("Enviando…");
+      const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});
+      msg(error?"Não deu para enviar: "+errTxt(error):"Pronto! Abra o e-mail e toque em “Sign in”. Ele abre o app já conectado.")};
+    return;
+  }
+  const creds=()=>{const email=$("semail").value.trim(),password=$("spass").value;lsSet("lastEmail",email);return{email,password}};
+  $("sf").onsubmit=async ev=>{ev.preventDefault();msg("Entrando…");const {error}=await sb.auth.signInWithPassword(creds());if(error)msg(errTxt(error))};
+  $("signup").onclick=async()=>{const c=creds();if(!c.email||c.password.length<6)return msg("Preencha o e-mail e uma senha de pelo menos 6 caracteres e toque de novo.");
+    msg("Criando…");const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:redirect}});
+    if(error)return msg(errTxt(error));if(data&&data.session)return;
+    msg("Senha criada! Enviamos um e-mail de confirmação: toque no link (pode abrir no Safari, tudo bem). Depois volte aqui e toque em Entrar.")};
+  $("forgot").onclick=async()=>{const email=$("semail").value.trim();if(!email)return msg("Digite seu e-mail acima e toque de novo em Esqueci a senha.");
+    msg("Enviando…");const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect});
+    msg(error?errTxt(error):"Enviamos um e-mail. Toque no link e crie a senha nova na página que abrir.")};
+}
+function renderNewPassword(){
+  $("nav").hidden=true;
+  $("app").innerHTML=`<div class="login"><h1>Nova senha<small>${esc(me&&me.email||"")}</small></h1><form id="np"><label class="field"><span>Nova senha</span><input id="npw" type="password" minlength="6" required autocomplete="new-password"></label><button class="big" type="submit">Salvar senha</button></form><p class="ref" id="lmsg"></p></div>`;
+  $("np").onsubmit=async ev=>{ev.preventDefault();const {error}=await sb.auth.updateUser({password:$("npw").value});
+    if(error){$("lmsg").textContent=error.message;return}toast("Senha salva");recovering=false;render()};
 }
 function renderNoAccess(){
   $("nav").hidden=true;
@@ -438,6 +463,6 @@ async function boot(session){
   V.who=me.id;render();
 }
 let booted,started=false;
-sb.auth.onAuthStateChange((ev,session)=>{const id=session?session.user.id:null;if(started&&id===booted)return;started=true;booted=id;setTimeout(()=>boot(session),0)});
+sb.auth.onAuthStateChange((ev,session)=>{const id=session?session.user.id:null;if(ev==="PASSWORD_RECOVERY"){recovering=true;me=session&&session.user;booted=id;started=true;setTimeout(()=>boot(session),0);return}if(started&&id===booted)return;started=true;booted=id;setTimeout(()=>boot(session),0)});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
