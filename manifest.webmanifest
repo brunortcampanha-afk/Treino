@@ -1,6 +1,6 @@
 {
-  "name": "Treino — Bruno & Lucca",
-  "short_name": "Treino",
+  "name": "BL Fit — Bruno & Lucca",
+  "short_name": "BL Fit",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

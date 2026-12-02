@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.2.0";
+const VERSION="1.3.0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -124,7 +124,7 @@ let loginMode=lsGet("loginMode")||"senha";
 function renderLogin(){
   $("nav").hidden=true;
   const em=esc(lsGet("lastEmail")||"");
-  $("app").innerHTML=`<div class="login"><div class="cover" role="img" aria-label="Wakeboard no cabo"><h1>Treino<small>Bruno &amp; Lucca · força e wake</small></h1></div>
+  $("app").innerHTML=`<div class="login"><div class="cover" role="img" aria-label="Wakeboard no cabo"><h1>BL Fit<small>Bruno &amp; Lucca · força e wake</small></h1></div>
 <div class="chips"><button class="chip" data-lm="link" aria-pressed="${loginMode==="link"}">Link no e-mail</button><button class="chip" data-lm="senha" aria-pressed="${loginMode==="senha"}">E-mail e senha</button></div>
 ${loginMode==="link"?`<form id="lf"><label class="field"><span>Seu e-mail</span><input id="lemail" type="email" autocomplete="email" required placeholder="voce@email.com" value="${em}"></label>
 <button class="big" type="submit">Receber link de acesso</button></form><p class="ref">Use no Android. No iPhone, escolha <b>E-mail e senha</b>: o app instalado no iPhone não recebe o link do e-mail.</p>`

@@ -1,4 +1,4 @@
-# Treino — Bruno & Lucca
+# BL Fit — Bruno & Lucca
 
 App de treino (PWA) para usar no celular durante a academia.
 
