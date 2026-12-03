@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 1,
+  "versao": 2,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -310,6 +310,29 @@ window.TEMPLATES={
         "n": "Remo ergométrico",
         "dica": "Mesmo esquema de tempo e intensidade."
        }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "ter",
+    "dia": "Terça",
+    "nome": "Pilates",
+    "ex": [
+     {
+      "id": "pil-ter",
+      "n": "Aula de pilates",
+      "s": 1,
+      "r": "50 min",
+      "d": 0,
+      "dica": "Aula com a professora, cerca de 50 min. Avise sobre o treino da véspera e do dia seguinte para ela ajustar a intensidade.",
+      "ok": [
+       "Foque na respiração e no controle do centro (core): ajuda direto na estabilidade em cima da prancha.",
+       "Aproveite para trabalhar mobilidade de quadril, ombro e coluna torácica."
+      ],
+      "cu": [
+       "Se a lombar ou o ombro estiverem cansados da musculação, peça para a professora adaptar.",
+       "Não force amplitude além do confortável."
       ]
      }
     ]
@@ -704,6 +727,29 @@ window.TEMPLATES={
         "n": "Remo ergométrico",
         "dica": "Mesmo esquema de tempo e intensidade."
        }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "qui",
+    "dia": "Quinta",
+    "nome": "Pilates",
+    "ex": [
+     {
+      "id": "pil-qui",
+      "n": "Aula de pilates",
+      "s": 1,
+      "r": "50 min",
+      "d": 0,
+      "dica": "Aula com a professora, cerca de 50 min. Avise sobre o treino da véspera e do dia seguinte para ela ajustar a intensidade.",
+      "ok": [
+       "Foque na respiração e no controle do centro (core): ajuda direto na estabilidade em cima da prancha.",
+       "Aproveite para trabalhar mobilidade de quadril, ombro e coluna torácica."
+      ],
+      "cu": [
+       "Se a lombar ou o ombro estiverem cansados da musculação, peça para a professora adaptar.",
+       "Não force amplitude além do confortável."
       ]
      }
     ]

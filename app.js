@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.3.2";
+const VERSION="1.4.0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -69,8 +69,18 @@ function setOnline(v){if(online!==v){online=v;const b=$("offbar");if(b)b.hidden=
 window.addEventListener("online",()=>{setOnline(true);if(dirty)pushState()});
 window.addEventListener("offline",()=>setOnline(false));
 
+// atualizações do treino-modelo para quem já tem treino salvo (não mexe no que a pessoa editou)
+const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!plan.days.some(d=>d.key===k)){const d=tpl.days.find(x=>x.key===k);if(d)plan.days.push(JSON.parse(JSON.stringify(d)))}}
+  const ord=["seg","ter","qua","qui","sex","sab","dom"];plan.days.sort((a,b)=>ord.indexOf(a.key)-ord.indexOf(b.key))}}]};
+async function migrateMyPlan(){
+  const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!mm.modelo)return;
+  const tpl=window.TEMPLATES&&window.TEMPLATES[mm.modelo],list=MIGRATIONS[mm.modelo]||[];
+  const todo=list.filter(m=>(plan.versao||1)<m.v);if(!todo.length||!tpl)return;
+  const np=JSON.parse(JSON.stringify(plan));todo.forEach(m=>{m.run(np,tpl);np.versao=m.v});
+  const r=await sb.from("plans").upsert({user_id:me.id,data:np,updated_at:new Date().toISOString()});if(!r.error)G.plans[me.id]=np;
+}
 async function ensureMyPlan(){
-  if(G.plans[me.id])return;
+  if(G.plans[me.id])return migrateMyPlan();
   const mm=myMember(),tpl=mm&&mm.modelo&&window.TEMPLATES&&window.TEMPLATES[mm.modelo];
   if(!tpl)return;
   const plan=JSON.parse(JSON.stringify(tpl));
