@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.5";
+const VERSION="1.5.6";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -575,7 +575,19 @@ async function boot(session){
   $("app").innerHTML=`<p class="empty">Carregando…</p>`;
   try{await loadAll();if(myMember()&&G.profiles[me.id])await ensureMyPlan()}
   catch(e){$("app").innerHTML=`<div class="login"><h1>Ops</h1><p>Não consegui carregar os dados. Verifique a internet e tente de novo.</p><p class="ref">${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>`;return}
-  V.who=me.id;render();
+  fixHistQuarta();V.who=me.id;render();
+}
+// Treino de quarta 02/12 feito antes do app novo: entra uma vez no histórico do Bruno
+function fixHistQuarta(){
+  const mm=myMember();if(!mm||mm.modelo!=="bruno"||S.fix0212)return;
+  const t=new Date("2026-12-02T20:00:00-03:00").getTime(),d0=new Date("2026-12-02T00:00:00-03:00").getTime(),d1=d0+864e5;
+  if(!(S.hist||[]).some(h=>h.dia==="qua"&&h.t>=d0&&h.t<d1)){
+    S.hist=S.hist||[];S.hist.push({t,dia:"qua",nome:"Resistência Wake",semana:1,feitos:13,total:13,min:90,
+      itens:[{n:"Remada baixa com pausa",v:40,u:"kg"},{n:"Farmer walk",v:18,u:"kg cada mão"},{n:"Pallof press isométrico",v:9,u:"kg"},{n:"Remada unilateral com halter",v:17,u:"kg"},{n:"Woodchopper no cabo",v:10,u:"kg"},{n:"Afundo caminhando com halteres",v:12,u:"kg cada mão"},{n:"Rosca martelo",v:11,u:"kg cada mão"}],
+      relatos:[{n:"Aquecimento",ok:"sim",txt:"10 min de esteira, velocidade 6, inclinação 3"},{n:"Pendurar na barra",ok:"parcial",reps:"máx. 15s seguidos (meta 40s)",txt:"Completou somando em partes"}]});
+    S.hist.sort((a,b)=>b.t-a.t);
+  }
+  S.fix0212=true;saveState();
 }
 let booted,started=false;
 sb.auth.onAuthStateChange((ev,session)=>{const id=session?session.user.id:null;if(ev==="PASSWORD_RECOVERY"){recovering=true;me=session&&session.user;booted=id;started=true;setTimeout(()=>boot(session),0);return}if(started&&id===booted)return;started=true;booted=id;setTimeout(()=>boot(session),0)});
