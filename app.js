@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.1";
+const VERSION="1.5.2";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -375,9 +375,19 @@ ${r.txt?"Como foi / dúvidas: "+r.txt:""}`.trim()}
 function resumoTexto(d){return`Resumo do treino — ${cabecalho()}
 
 `+relatosHoje(d).map(([e,r])=>`• ${e.n} (${prescr(e)}): ${OKL[r.ok]||"—"}${r.peso!=null?" · "+fmtNum(r.peso)+" "+(r.u||""):""}${r.reps?" · fiz "+r.reps:""}${r.txt?"\n  "+r.txt:""}`).join("\n")+"\n\nAnalise e me diga o que ajustar."}
+// Compartilhar: se o celular recusar na hora (sem abrir a tela de compartilhar), mostra o plano B.
 async function shareText(text){
-  try{if(navigator.share){await navigator.share({title:"Treino",text});return}}catch(err){if(err&&err.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(text);toast("Copiado. Cole na conversa com o Claude")}catch(e){toast("Não deu para compartilhar")}
+  const t0=Date.now();
+  if(navigator.share){try{await navigator.share({text});return}catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return;shareFallback(text,err&&err.name);return}}
+  shareFallback(text,"sem suporte");
+}
+function shareFallback(text,why){
+  $("panel").innerHTML=`<h2>Enviar ao Claude</h2><p class="meta">O celular não abriu a tela de compartilhar${why?" ("+esc(why)+")":""}. Copie o texto e cole na conversa com o Claude.</p>
+<textarea id="shtxt" readonly style="width:100%;min-height:160px;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);font-size:14px">${esc(text)}</textarea>
+<button class="big" id="shcopy">Copiar texto</button><a class="btn" style="display:flex;justify-content:center;align-items:center;width:100%;min-height:44px" href="https://claude.ai/new?q=${encodeURIComponent(text)}" target="_blank" rel="noopener">Abrir no Claude com o texto</a>
+<button class="big ghost" data-close style="margin-top:8px">Fechar</button>`;
+  $("sheet").classList.add("show");
+  $("shcopy").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Copiado")}catch(e){const t=$("shtxt");t.select();document.execCommand("copy");toast("Copiado")}};
 }
 let vidEx=null,vidFile=null;
 const vidInput=document.createElement("input");vidInput.type="file";vidInput.accept="video/*";vidInput.setAttribute("capture","environment");vidInput.hidden=true;document.body.appendChild(vidInput);
@@ -393,10 +403,12 @@ vidInput.onchange=()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vidEx)r
 Treino: ${cabecalho()}
 Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""} · ${prescr(e)}${e.u&&carga(e,S)!=null?" · "+fmtNum(carga(e,S))+" "+e.u:""}${q?"\nDúvida: "+q:""}`;
     const ext=(f.name.split(".").pop()||"mp4").toLowerCase(),file=new File([f],e.n.replace(/[^\p{L}\d ]+/gu,"").trim().replace(/ +/g,"-")+"."+ext,{type:f.type||"video/mp4"});
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:e.n,text});$("sheet").classList.remove("show");return}}
-    catch(err){if(err&&err.name==="AbortError")return;toast("Não deu para compartilhar o vídeo")}
-    try{await navigator.clipboard.writeText(text)}catch(_){}
-    const a=document.createElement("a");a.href=url;a.download=file.name;a.click();toast("Vídeo salvo e texto copiado. Envie os dois ao Claude")};
+    const t0=Date.now();let why="sem suporte a arquivo";
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],text});$("sheet").classList.remove("show");return}
+      catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return;why=err&&err.name||"erro"}}
+    const a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    toast("Vídeo salvo no celular. Anexe ele na conversa com o Claude");shareFallback(text,why)};
 };
 function openRelato(e){
   const c=carga(e,S);let ok="sim";
@@ -412,7 +424,7 @@ function openRelato(e){
   const save=()=>{const pv=$("rpeso")?parseFloat(String($("rpeso").value).replace(",",".")):NaN;
     const r={t:Date.now(),ok,peso:isNaN(pv)?null:pv,u:e.u||null,reps:$("rreps").value.trim()||null,txt:$("rtxt").value.trim()||null,semana:S.semana};
     S.relatos=S.relatos||{};(S.relatos[e.ck]=S.relatos[e.ck]||[]).unshift(r);S.relatos[e.ck]=S.relatos[e.ck].slice(0,30);
-    if(r.peso!=null&&e.u)S.cargas[e.ck]=r.peso;saveState();$("sheet").classList.remove("show");render();return r};
+    if(r.peso!=null&&e.u)S.cargas[e.ck]=r.peso;saveState();$("sheet").classList.remove("show");setTimeout(render,0);return r};
   $("rsave").onclick=()=>{save();toast("Anotado")};
   $("rsend").onclick=()=>{const r=save();shareText(relatoTexto(e,r))};
 }
