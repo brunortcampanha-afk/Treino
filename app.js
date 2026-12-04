@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.4";
+const VERSION="1.5.5";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -446,8 +446,7 @@ function openRelato(e){
 <div class="grid2">${e.u?`<label class="field"><span>Peso usado (${esc(e.u)})</span><input id="rpeso" type="number" step="0.5" inputmode="decimal" value="${c==null?"":esc(c)}"></label>`:""}
 <label class="field"><span>O que fez</span><input id="rreps" placeholder="Ex.: 12, 10, 8 · ou 25s"></label></div>
 <label class="field"><span>Como foi / dúvidas na execução</span><textarea id="rtxt" placeholder="Ex.: última série pesou, não sei se o cotovelo fica colado…"></textarea></label>
-<button class="big" id="rsend">Salvar e enviar ao Claude</button><button class="btn" id="rsave" style="width:100%">Só salvar</button>
-<button class="big ghost" data-close style="margin-top:8px">Cancelar</button>`;
+<button class="big" id="rsave">Salvar</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>`;
   $("sheet").classList.add("show");
   $("panel").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{ok=b.dataset.ok;$("panel").querySelectorAll("[data-ok]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   const save=()=>{const pv=$("rpeso")?parseFloat(String($("rpeso").value).replace(",",".")):NaN;
@@ -455,7 +454,6 @@ function openRelato(e){
     S.relatos=S.relatos||{};(S.relatos[e.ck]=S.relatos[e.ck]||[]).unshift(r);S.relatos[e.ck]=S.relatos[e.ck].slice(0,30);
     if(r.peso!=null&&e.u)S.cargas[e.ck]=r.peso;saveState();$("sheet").classList.remove("show");setTimeout(render,0);return r};
   $("rsave").onclick=()=>{save();toast("Anotado")};
-  $("rsend").onclick=()=>{const r=save();shareText(relatoTexto(e,r))};
 }
 
 // ---------- cronômetro: descanso -> exercício, em sequência ----------
