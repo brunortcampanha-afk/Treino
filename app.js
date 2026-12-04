@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.6";
+const VERSION="1.5.7";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -584,7 +584,7 @@ function fixHistQuarta(){
   if(!(S.hist||[]).some(h=>h.dia==="qua"&&h.t>=d0&&h.t<d1)){
     S.hist=S.hist||[];S.hist.push({t,dia:"qua",nome:"Resistência Wake",semana:1,feitos:13,total:13,min:90,
       itens:[{n:"Remada baixa com pausa",v:40,u:"kg"},{n:"Farmer walk",v:18,u:"kg cada mão"},{n:"Pallof press isométrico",v:9,u:"kg"},{n:"Remada unilateral com halter",v:17,u:"kg"},{n:"Woodchopper no cabo",v:10,u:"kg"},{n:"Afundo caminhando com halteres",v:12,u:"kg cada mão"},{n:"Rosca martelo",v:11,u:"kg cada mão"}],
-      relatos:[{n:"Aquecimento",ok:"sim",txt:"10 min de esteira, velocidade 6, inclinação 3"},{n:"Pendurar na barra",ok:"parcial",reps:"máx. 15s seguidos (meta 40s)",txt:"Completou somando em partes"}]});
+      relatos:[{n:"Aquecimento",ok:"sim",txt:"10 min de esteira, velocidade 6, inclinação 3"},{n:"Pendurar na barra",ok:"parcial",reps:"máx. 15s seguidos (meta 40s)"}]});
     S.hist.sort((a,b)=>b.t-a.t);
   }
   S.fix0212=true;saveState();
