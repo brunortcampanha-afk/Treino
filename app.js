@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.3";
+const VERSION="1.5.4";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -353,7 +353,7 @@ $("sheet").addEventListener("click",ev=>{
 function histHTML(id){
   const st=stateOf(id),h=st.hist||[];
   if(!h.length)return`<p class="empty">Nenhum treino concluído ainda.</p>`;
-  return h.map((x,i)=>`<div class="hist"><h3 style="margin:0;font:700 18px 'Barlow Condensed',sans-serif">${esc(x.nome||x.dia)} · Sem ${Number(x.semana)||"?"}</h3><p class="meta">${esc(new Date(x.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${Number(x.feitos)}/${Number(x.total)} exercícios${x.min?" · "+Number(x.min)+" min":""}</p>
+  return h.map((x,i)=>`<div class="hist"><h3 style="margin:0;font:700 17.6px 'Barlow Condensed',sans-serif">${esc(x.nome||x.dia)} · Sem ${Number(x.semana)||"?"}</h3><p class="meta">${esc(new Date(x.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${Number(x.feitos)}/${Number(x.total)} exercícios${x.min?" · "+Number(x.min)+" min":""}</p>
 ${(x.relatos||[]).length?`<details><summary>Como foi (${x.relatos.length})</summary><ul class="list">${x.relatos.map(r=>`<li><span style="white-space:normal">${esc(r.n)}: ${esc(OKL[r.ok]||"")}${r.reps?" · "+esc(r.reps):""}${r.txt?" · "+esc(r.txt):""}</span><span>${r.peso!=null?fmtNum(Number(r.peso))+" "+esc(r.u||""):""}</span></li>`).join("")}</ul></details>`:""}
 <details><summary>Cargas usadas</summary><ul class="list">${(x.itens||[]).map(it=>`<li><span>${esc(it.n)}</span><span>${fmtNum(Number(it.v))} ${esc(it.u)}</span></li>`).join("")||"<li><span>Sem cargas registradas</span></li>"}</ul>${id===me.id?`<button class="lnk warn" data-delhist="${i}">Remover registro</button>`:""}</details></div>`).join("");
 }
