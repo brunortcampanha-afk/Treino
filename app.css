@@ -146,3 +146,8 @@ details ul{margin:0;padding-left:18px;font-size:15px}details li{margin:2px 0}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgb(12 18 21/.85),rgb(12 18 21/.1) 55%)}
 .cover h1{position:relative;z-index:1;color:#fff;font-size:44px}.cover h1 small{color:rgb(255 255 255/.85)}
 .hero{background:linear-gradient(to right,rgb(15 76 92/.95),rgb(15 76 92/.6)),url(img/capa.jpg) 60% 40%/cover;color:#fff}
+
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:15px;font-weight:600}
+.rel{margin-top:10px;padding:8px 12px;border-radius:12px;border-left:4px solid var(--lake);background:var(--soft);font-size:14px}
+.rel b{color:var(--lake)}.rel p{margin:4px 0 0;font-size:15px}

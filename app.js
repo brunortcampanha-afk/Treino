@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.4.0";
+const VERSION="1.5.0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -27,7 +27,7 @@ let G={membros:[],profiles:{},plans:{},states:{},registros:[],posts:[]};
 let V={tab:"home",who:null,day:null,edDay:0};
 let S=null;             // meu estado de treino
 let online=navigator.onLine;
-const blankState=()=>({semana:1,cargas:{},sessao:{},troca:{},hist:[],_t:0});
+const blankState=()=>({semana:1,cargas:{},sessao:{},troca:{},hist:[],relatos:{},_t:0});
 
 // ---------- dados ----------
 async function loadAll(){
@@ -276,6 +276,8 @@ function renderTreino(){
 ${ro?"":`<button class="chk" data-act="all" aria-label="Marcar ${esc(e.n)} como concluído" aria-pressed="${full}">✓</button>`}</div>
 ${e.u?(ro?`<p class="ro">Carga: <b>${c==null?"—":fmtNum(c)}</b> ${esc(e.u)}</p>`:`<div class="load"><button data-act="minus" aria-label="Diminuir carga">−</button><label><input type="number" inputmode="decimal" step="0.5" min="0" value="${c==null?"":esc(c)}" placeholder="testar" aria-label="Carga de ${esc(e.n)}"><span>${esc(e.u)}</span></label><button data-act="plus" aria-label="Aumentar carga">+</button></div>`):""}
 ${e.s>1&&!ro?`<div class="sets">${n<e.s?`<button class="go" data-act="start">▶ ${workSecs(e)?"Iniciar":"Cronômetro"}</button>`:""}${Array.from({length:e.s},(_,k)=>`<button class="set${k<n?" on":""}" data-act="set" data-k="${k}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}</div>`:""}
+${ro?"":`<div class="acts"><button data-act="video">🎥 Gravar execução</button><button data-act="relato">💬 Como foi</button></div>`}
+${lastRelatoHTML(e,st)}
 ${e.ajustes&&!ro?`<div class="mine" hidden><b>Seus ajustes · ${esc(e.ajustes.data)}</b><ul>${e.ajustes.itens.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
 <div class="foot"><details><summary>Como fazer</summary><p>${esc(e.dica||"")}</p>${e.ok?`<p class="tip ok">Acerte o movimento</p><ul>${e.ok.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${e.cu?`<p class="tip cu">Evite lesão</p><ul>${e.cu.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${e.ref?`<p class="ref">${esc(e.ref)}</p>`:""}${e.swapped?`<p class="ref">Substituto de: ${esc(e.orig)}. Regra geral: carga que deixe 2 reps de sobra, coluna neutra e movimento controlado.</p>`:""}<a class="vid" href="${yt(e.n)}" target="_blank" rel="noopener">▶ Ver vídeo do exercício</a></details>
 ${e.ajustes&&!ro?`<button class="swap fix" data-act="fix">⚠ Corrigir</button>`:""}${e0.alts&&e0.alts.length&&!ro?`<button class="swap${e.swapped?" on":""}" data-act="swap">⇄ ${e.swapped?"Trocado":"Trocar"}</button>`:""}</div>
@@ -306,6 +308,8 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-act]");if(!b)return;const card=b.closest(".ex");if(!card)return;
   const e0=curDay().ex.find(x=>x.id===card.dataset.id);if(!e0)return;const e=act(e0,S),n=doneN(S,V.day,e),a=b.dataset.act;
   if(a==="swap")return openSwap(e0);
+  if(a==="video")return pickVideo(e);
+  if(a==="relato")return openRelato(e);
   if(a==="fix"){const m=card.querySelector(".mine");m.hidden=!m.hidden;b.classList.toggle("on",!m.hidden);return}
   if(a==="start")return startWork(e);
   if(a==="all"){setDone(e,n>=e.s?0:e.s);if(n<e.s)stopTimer();return}
@@ -331,16 +335,17 @@ function openFinish(){
 <div class="stats"><div class="stat"><b>${n}/${ex.length}</b><span>exercícios feitos</span></div><div class="stat"><b>${min?min+" min":"—"}</b><span>duração</span></div></div>
 ${loads.length?`<ul class="list">${loads.map(e=>`<li><span>${esc(e.n)}</span><span>${fmtNum(carga(e,S))} ${esc(e.u)}</span></li>`).join("")}</ul>`:""}
 ${n<ex.length?`<p class="ref">Faltaram ${ex.length-n} exercício(s). Dá para salvar assim mesmo.</p>`:""}
-<button class="big" id="savehist">Salvar treino</button><button class="big ghost" data-close style="margin-top:0">Voltar</button>`;
+${relatosHoje(d).length?`<button class="btn" id="sendsum" style="width:100%;margin-bottom:8px">💬 Enviar resumo ao Claude</button>`:""}<button class="big" id="savehist">Salvar treino</button><button class="big ghost" data-close style="margin-top:0">Voltar</button>`;
   $("sheet").classList.add("show");
 }
 $("sheet").addEventListener("click",ev=>{
   if(ev.target.id==="sheet"||ev.target.closest("[data-close]")){$("sheet").classList.remove("show");return}
   const sw=ev.target.closest("[data-swap]");
   if(sw){const i=+sw.dataset.swap;if(i)S.troca[sw.dataset.id]=i;else delete S.troca[sw.dataset.id];saveState();$("sheet").classList.remove("show");render();return}
+  if(ev.target.id==="sendsum"){shareText(resumoTexto(curDay()));return}
   if(ev.target.id==="savehist"){
     const d=curDay(),s=sess(S,d.key),ex=d.ex.map(e=>act(e,S));
-    const entry={t:Date.now(),dia:d.key,nome:d.nome,semana:S.semana,feitos:ex.filter(e=>doneN(S,d.key,e)>=e.s).length,total:ex.length,min:s.inicio?Math.max(1,Math.round((Date.now()-s.inicio)/60000)):0,itens:ex.filter(e=>e.u&&carga(e,S)!=null).map(e=>({n:e.n,v:carga(e,S),u:e.u}))};
+    const entry={t:Date.now(),dia:d.key,nome:d.nome,semana:S.semana,feitos:ex.filter(e=>doneN(S,d.key,e)>=e.s).length,total:ex.length,min:s.inicio?Math.max(1,Math.round((Date.now()-s.inicio)/60000)):0,itens:ex.filter(e=>e.u&&carga(e,S)!=null).map(e=>({n:e.n,v:carga(e,S),u:e.u})),relatos:relatosHoje(d).map(([e,r])=>({n:e.n,ok:r.ok,peso:r.peso,u:r.u,reps:r.reps,txt:r.txt}))};
     S.hist.unshift(entry);S.hist=S.hist.slice(0,300);S.sessao[d.key]={sets:{},inicio:null};saveState();stopTimer();
     $("sheet").classList.remove("show");render();scrollTo(0,0);toast("Treino salvo. Boa!");
   }
@@ -349,9 +354,68 @@ function histHTML(id){
   const st=stateOf(id),h=st.hist||[];
   if(!h.length)return`<p class="empty">Nenhum treino concluído ainda.</p>`;
   return h.map((x,i)=>`<div class="hist"><h3 style="margin:0;font:700 20px 'Barlow Condensed',sans-serif">${esc(x.nome||x.dia)} · Sem ${Number(x.semana)||"?"}</h3><p class="meta">${esc(new Date(x.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${Number(x.feitos)}/${Number(x.total)} exercícios${x.min?" · "+Number(x.min)+" min":""}</p>
+${(x.relatos||[]).length?`<details><summary>Como foi (${x.relatos.length})</summary><ul class="list">${x.relatos.map(r=>`<li><span style="white-space:normal">${esc(r.n)}: ${esc(OKL[r.ok]||"")}${r.reps?" · "+esc(r.reps):""}${r.txt?" · "+esc(r.txt):""}</span><span>${r.peso!=null?fmtNum(Number(r.peso))+" "+esc(r.u||""):""}</span></li>`).join("")}</ul></details>`:""}
 <details><summary>Cargas usadas</summary><ul class="list">${(x.itens||[]).map(it=>`<li><span>${esc(it.n)}</span><span>${fmtNum(Number(it.v))} ${esc(it.u)}</span></li>`).join("")||"<li><span>Sem cargas registradas</span></li>"}</ul>${id===me.id?`<button class="lnk warn" data-delhist="${i}">Remover registro</button>`:""}</details></div>`).join("");
 }
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-delhist]");if(!b)return;if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Toque de novo para remover";return}S.hist.splice(+b.dataset.delhist,1);saveState();render()});
+
+// ---------- vídeo da execução e "como foi" (enviar ao Claude) ----------
+const OKL={sim:"Consegui",parcial:"Em parte",nao:"Não consegui"};
+const prescr=e=>(e.s>1?e.s+" × ":"")+e.r+(e.d?", descanso "+fmtRest(e.d):"");
+function relatosOf(st,e){return((st.relatos||{})[e.ck]||[])}
+function lastRelatoHTML(e,st){const r=relatosOf(st,e)[0];if(!r||Date.now()-r.t>3*864e5)return"";
+  return`<div class="rel"><b>${esc(OKL[r.ok]||"Anotação")} · ${ago(r.t)}</b>${r.peso!=null?" · "+fmtNum(r.peso)+" "+esc(r.u||""):""}${r.reps?" · "+esc(r.reps):""}${r.txt?`<p>${esc(r.txt)}</p>`:""}</div>`}
+function relatosHoje(d){const t0=new Date();t0.setHours(0,0,0,0);return d.ex.map(e0=>{const e=act(e0,S),r=relatosOf(S,e)[0];return r&&r.t>=t0.getTime()?[e,r]:null}).filter(Boolean)}
+function cabecalho(){const p=G.profiles[me.id]||{},d=curDay();return`${p.nome||"Eu"} · ${d.nome} (${d.dia}) · semana ${S.semana}/6 · ${new Date().toLocaleDateString("pt-BR")}`}
+function relatoTexto(e,r){const c=carga(e,S);return`Treino: ${cabecalho()}
+Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""}
+Prescrito: ${prescr(e)}${e.u?" · carga planejada "+(c==null?"—":fmtNum(c)+" "+e.u):""}
+Resultado: ${OKL[r.ok]||"—"}${r.peso!=null?" · peso usado "+fmtNum(r.peso)+" "+(r.u||""):""}${r.reps?" · fiz "+r.reps:""}
+${r.txt?"Como foi / dúvidas: "+r.txt:""}`.trim()}
+function resumoTexto(d){return`Resumo do treino — ${cabecalho()}
+
+`+relatosHoje(d).map(([e,r])=>`• ${e.n} (${prescr(e)}): ${OKL[r.ok]||"—"}${r.peso!=null?" · "+fmtNum(r.peso)+" "+(r.u||""):""}${r.reps?" · fiz "+r.reps:""}${r.txt?"\n  "+r.txt:""}`).join("\n")+"\n\nAnalise e me diga o que ajustar."}
+async function shareText(text){
+  try{if(navigator.share){await navigator.share({title:"Treino",text});return}}catch(err){if(err&&err.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);toast("Copiado. Cole na conversa com o Claude")}catch(e){toast("Não deu para compartilhar")}
+}
+let vidEx=null,vidFile=null;
+const vidInput=document.createElement("input");vidInput.type="file";vidInput.accept="video/*";vidInput.setAttribute("capture","environment");vidInput.hidden=true;document.body.appendChild(vidInput);
+function pickVideo(e){vidEx=e;vidInput.value="";vidInput.click()}
+vidInput.onchange=()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vidEx)return;vidFile=f;const e=vidEx,url=URL.createObjectURL(f);
+  $("panel").innerHTML=`<h2>Vídeo: ${esc(e.n)}</h2><p class="meta">${(f.size/1048576).toFixed(1).replace(".",",")} MB · ${esc(prescr(e))}</p>
+<video src="${url}" controls playsinline style="width:100%;max-height:45vh;border-radius:14px;background:#000;margin-top:8px"></video>
+<label class="field"><span>Quer perguntar algo sobre a execução? (opcional)</span><textarea id="vtxt" placeholder="Ex.: senti a lombar no fim, a amplitude está boa?"></textarea></label>
+<button class="big" id="vsend">Enviar ao Claude</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>
+<p class="ref">Na tela de compartilhar, escolha o app do Claude.</p>`;
+  $("sheet").classList.add("show");
+  $("vsend").onclick=async()=>{const q=$("vtxt").value.trim();const text=`Analise minha execução no vídeo.
+Treino: ${cabecalho()}
+Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""} · ${prescr(e)}${e.u&&carga(e,S)!=null?" · "+fmtNum(carga(e,S))+" "+e.u:""}${q?"\nDúvida: "+q:""}`;
+    const ext=(f.name.split(".").pop()||"mp4").toLowerCase(),file=new File([f],e.n.replace(/[^\p{L}\d ]+/gu,"").trim().replace(/ +/g,"-")+"."+ext,{type:f.type||"video/mp4"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:e.n,text});$("sheet").classList.remove("show");return}}
+    catch(err){if(err&&err.name==="AbortError")return;toast("Não deu para compartilhar o vídeo")}
+    try{await navigator.clipboard.writeText(text)}catch(_){}
+    const a=document.createElement("a");a.href=url;a.download=file.name;a.click();toast("Vídeo salvo e texto copiado. Envie os dois ao Claude")};
+};
+function openRelato(e){
+  const c=carga(e,S);let ok="sim";
+  $("panel").innerHTML=`<h2>Como foi?</h2><p class="meta">${esc(e.n)} · ${esc(prescr(e))}</p>
+<div class="chips">${Object.entries(OKL).map(([k,l])=>`<button class="chip" data-ok="${k}" aria-pressed="${k===ok}">${l}</button>`).join("")}</div>
+<div class="grid2">${e.u?`<label class="field"><span>Peso usado (${esc(e.u)})</span><input id="rpeso" type="number" step="0.5" inputmode="decimal" value="${c==null?"":esc(c)}"></label>`:""}
+<label class="field"><span>O que fez</span><input id="rreps" placeholder="Ex.: 12, 10, 8 · ou 25s"></label></div>
+<label class="field"><span>Como foi / dúvidas na execução</span><textarea id="rtxt" placeholder="Ex.: última série pesou, não sei se o cotovelo fica colado…"></textarea></label>
+<button class="big" id="rsend">Salvar e enviar ao Claude</button><button class="btn" id="rsave" style="width:100%">Só salvar</button>
+<button class="big ghost" data-close style="margin-top:8px">Cancelar</button>`;
+  $("sheet").classList.add("show");
+  $("panel").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{ok=b.dataset.ok;$("panel").querySelectorAll("[data-ok]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  const save=()=>{const pv=$("rpeso")?parseFloat(String($("rpeso").value).replace(",",".")):NaN;
+    const r={t:Date.now(),ok,peso:isNaN(pv)?null:pv,u:e.u||null,reps:$("rreps").value.trim()||null,txt:$("rtxt").value.trim()||null,semana:S.semana};
+    S.relatos=S.relatos||{};(S.relatos[e.ck]=S.relatos[e.ck]||[]).unshift(r);S.relatos[e.ck]=S.relatos[e.ck].slice(0,30);
+    if(r.peso!=null&&e.u)S.cargas[e.ck]=r.peso;saveState();$("sheet").classList.remove("show");render();return r};
+  $("rsave").onclick=()=>{save();toast("Anotado")};
+  $("rsend").onclick=()=>{const r=save();shareText(relatoTexto(e,r))};
+}
 
 // ---------- cronômetro: descanso -> exercício, em sequência ----------
 let tEnd=0,tStart=0,tInt=null,mode="",tEx=null,phases=[],ph=0,paused=false,rem=0,wake=null;
