@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.2";
+const VERSION="1.5.3";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -392,23 +392,52 @@ function shareFallback(text,why){
 let vidEx=null,vidFile=null;
 const vidInput=document.createElement("input");vidInput.type="file";vidInput.accept="video/*";vidInput.setAttribute("capture","environment");vidInput.hidden=true;document.body.appendChild(vidInput);
 function pickVideo(e){vidEx=e;vidInput.value="";vidInput.click()}
-vidInput.onchange=()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vidEx)return;vidFile=f;const e=vidEx,url=URL.createObjectURL(f);
-  $("panel").innerHTML=`<h2>Vídeo: ${esc(e.n)}</h2><p class="meta">${(f.size/1048576).toFixed(1).replace(".",",")} MB · ${esc(prescr(e))}</p>
-<video src="${url}" controls playsinline style="width:100%;max-height:45vh;border-radius:14px;background:#000;margin-top:8px"></video>
+// O Android recusa compartilhar vídeo grande (NotAllowedError). Reduz para ~480p antes de enviar.
+const MB=n=>(n/1048576).toFixed(1).replace(".",",")+" MB";
+const asciiName=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]+/g,"").trim().replace(/ +/g,"-")||"exercicio";
+async function shrinkVideo(f,onp){
+  const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp8","video/webm"];
+  const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw new Error("sem MediaRecorder");
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(f);
+  await new Promise((ok,bad)=>{v.onloadedmetadata=ok;v.onerror=()=>bad(new Error("não leu o vídeo"))});
+  const sc=Math.min(1,854/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*sc/2)*2,H=Math.round(v.videoHeight*sc/2)*2;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d");
+  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:1200000}),chunks=[];
+  rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+  const done=new Promise(ok=>rec.onstop=ok);
+  let live=true;const draw=()=>{if(!live)return;cx.drawImage(v,0,0,W,H);onp&&v.duration&&onp(Math.min(1,v.currentTime/v.duration));requestAnimationFrame(draw)};
+  cx.drawImage(v,0,0,W,H);rec.start(1000);await v.play();draw();
+  await new Promise(ok=>v.onended=ok);live=false;rec.stop();await done;URL.revokeObjectURL(v.src);
+  const ext=mime.startsWith("video/mp4")?"mp4":"webm";
+  return{blob:new Blob(chunks,{type:mime.split(";")[0]}),ext};
+}
+vidInput.onchange=async()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vidEx)return;vidFile=f;const e=vidEx,url=URL.createObjectURL(f);
+  $("panel").innerHTML=`<h2>Vídeo: ${esc(e.n)}</h2><p class="meta">${esc(prescr(e))}</p>
+<video src="${url}" controls playsinline style="width:100%;max-height:40vh;border-radius:14px;background:#000;margin-top:8px"></video>
 <label class="field"><span>Quer perguntar algo sobre a execução? (opcional)</span><textarea id="vtxt" placeholder="Ex.: senti a lombar no fim, a amplitude está boa?"></textarea></label>
-<button class="big" id="vsend">Enviar ao Claude</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>
-<p class="ref">Na tela de compartilhar, escolha o app do Claude.</p>`;
+<p class="ref" id="vst">Preparando o vídeo…</p><div class="bar"><i id="vbar" style="width:0%"></i></div>
+<button class="big" id="vsend" disabled>Aguarde…</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>`;
   $("sheet").classList.add("show");
-  $("vsend").onclick=async()=>{const q=$("vtxt").value.trim();const text=`Analise minha execução no vídeo.
+  let out=f,ext=(f.name.split(".").pop()||"mp4").toLowerCase(),type=f.type||"video/mp4";
+  if(f.size>8*1048576){
+    $("vst").textContent=`Reduzindo o vídeo (${MB(f.size)}) para o Android aceitar. Deixe a tela aberta…`;
+    try{const r=await shrinkVideo(f,p=>{const b=$("vbar");if(b)b.style.width=Math.round(p*100)+"%"});if(r.blob.size>50000&&r.blob.size<f.size){out=r.blob;ext=r.ext;type=r.blob.type}}
+    catch(err){if($("vst"))$("vst").textContent="Não consegui reduzir ("+(err.message||err)+"). Vou tentar com o original."}
+  }
+  if(!$("vsend"))return; // fechou a janela
+  const file=new File([out],asciiName(e.n)+"."+ext,{type});
+  $("vbar").style.width="100%";$("vst").textContent=`Pronto: ${MB(file.size)}. Na tela de compartilhar, toque no Claude.`;
+  const b=$("vsend");b.disabled=false;b.textContent="Enviar ao Claude";
+  b.onclick=async()=>{const q=$("vtxt").value.trim();const text=`Analise minha execução no vídeo.
 Treino: ${cabecalho()}
 Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""} · ${prescr(e)}${e.u&&carga(e,S)!=null?" · "+fmtNum(carga(e,S))+" "+e.u:""}${q?"\nDúvida: "+q:""}`;
-    const ext=(f.name.split(".").pop()||"mp4").toLowerCase(),file=new File([f],e.n.replace(/[^\p{L}\d ]+/gu,"").trim().replace(/ +/g,"-")+"."+ext,{type:f.type||"video/mp4"});
     const t0=Date.now();let why="sem suporte a arquivo";
+    const tryShare=async data=>{await navigator.share(data);$("sheet").classList.remove("show")};
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],text});$("sheet").classList.remove("show");return}
-      catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return;why=err&&err.name||"erro"}}
-    const a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
-    toast("Vídeo salvo no celular. Anexe ele na conversa com o Claude");shareFallback(text,why)};
+      try{return await tryShare({files:[file],text})}
+      catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return;why=(err&&err.name||"erro")+", "+MB(file.size)}}
+    const dl=URL.createObjectURL(file),a=document.createElement("a");a.href=dl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    toast("Vídeo salvo em Downloads. Anexe na conversa com o Claude");shareFallback(text,why)};
 };
 function openRelato(e){
   const c=carga(e,S);let ok="sim";
