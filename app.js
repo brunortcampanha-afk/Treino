@@ -2,7 +2,7 @@
 {
 const SB_URL="https://zlhzwtxohztcabdfrcyn.supabase.co";
 const SB_KEY="sb_publishable_Bev-iXfzq0KRtdtHLWWZGg_UWjLg5W1";
-const VERSION="1.5.7";
+const VERSION="1.6.0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 // ---------- utilidades ----------
@@ -117,7 +117,7 @@ const dayOf=(plan,k)=>plan.days.find(d=>d.key===k)||plan.days[0];
 
 // ---------- roteamento / layout ----------
 function nav(tab){V.tab=tab;stopTimer();render();scrollTo(0,0)}
-$("nav").onclick=ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab==="treino")V.who=me.id;if(b.dataset.tab==="evo")V.who=V.who||me.id;nav(b.dataset.tab)};
+$("nav").onclick=ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab==="treino")V.who=me.id;if(b.dataset.tab==="evo"||b.dataset.tab==="planilha")V.who=V.who||me.id;nav(b.dataset.tab)};
 function setNav(){$("nav").hidden=false;$("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===V.tab?"page":"false"))}
 const offbar=()=>`<div class="offline" id="offbar"${online?" hidden":""}>Sem internet: tudo fica salvo no celular e sincroniza depois.</div>`;
 let recovering=false;
@@ -127,8 +127,10 @@ function render(){
   if(!myMember())return renderNoAccess();
   if(!G.profiles[me.id])return renderOnboarding();
   setNav();
-  ({home:renderHome,treino:renderTreino,evo:renderEvo,perfil:renderPerfil,editor:renderEditor})[V.tab]();
+  if(window.PLN&&V.tab!=="planilha")PLN.stop();
+  ({home:renderHome,treino:renderTreino,planilha:()=>PLN.render(plnCtx()),evo:renderEvo,perfil:renderPerfil,editor:renderEditor})[V.tab]();
 }
+const plnCtx=()=>({me,G,V,$,esc,fmtNum,offbar,whoChips,nameOf,stateOf}); // contexto para planilha.js
 function whoChips(){
   const ps=people();if(ps.length<2)return"";
   return`<div class="chips">${ps.map(p=>`<button class="chip" data-who="${esc(p.id)}" aria-pressed="${p.id===V.who}">${p.id===me.id?"Eu":esc(p.nome)}</button>`).join("")}</div>`;
@@ -282,6 +284,7 @@ function renderTreino(){
 ${ro?"":`<button class="chk" data-act="all" aria-label="Marcar ${esc(e.n)} como concluído" aria-pressed="${full}">✓</button>`}</div>
 ${e.u?(ro?`<p class="ro">Carga: <b>${c==null?"—":fmtNum(c)}</b> ${esc(e.u)}</p>`:`<div class="load"><button data-act="minus" aria-label="Diminuir carga">−</button><label><input type="number" inputmode="decimal" step="0.5" min="0" value="${c==null?"":esc(c)}" placeholder="testar" aria-label="Carga de ${esc(e.n)}"><span>${esc(e.u)}</span></label><button data-act="plus" aria-label="Aumentar carga">+</button></div>`):""}
 ${e.s>1&&!ro?`<div class="sets">${n<e.s?`<button class="go" data-act="start">▶ ${workSecs(e)?"Iniciar":"Cronômetro"}</button>`:""}${Array.from({length:e.s},(_,k)=>`<button class="set${k<n?" on":""}" data-act="set" data-k="${k}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}</div>`:""}
+${e.s>1&&!ro?repsRow(e,d):""}
 ${ro?"":`<div class="acts"><button data-act="video">🎥 Gravar execução</button><button data-act="relato">💬 Como foi</button></div>`}
 ${lastRelatoHTML(e,st)}
 ${e.ajustes&&!ro?`<div class="mine" hidden><b>Seus ajustes · ${esc(e.ajustes.data)}</b><ul>${e.ajustes.itens.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
@@ -294,6 +297,15 @@ ${e.ajustes&&!ro?`<button class="swap fix" data-act="fix">⚠ Corrigir</button>`
   $("app").innerHTML=html;bindDays();progress();
   if(!ro){$("wkm").onclick=()=>{if(S.semana>1){S.semana--;saveState();render()}};$("wkp").onclick=()=>{if(S.semana<6){S.semana++;saveState();render()}};
     $("finish").onclick=openFinish;$("edit").onclick=()=>{V.edDay=Math.max(0,pl.days.findIndex(x=>x.key===V.day));nav("editor")}}
+}
+function repsRow(e,d){
+  const tm=workSecs(e)>0,saved=((sess(S,d.key).reps||{})[e.id])||[],m=String(e.r).match(/\d+/),ph=m?m[0]:"";
+  return`<div class="reps" aria-label="${tm?"Segundos":"Repetições"} por série"><span>${tm?"Segundos":"Reps"}</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="numeric" min="0" data-rep="${k}" placeholder="${esc(ph)}" value="${saved[k]==null?"":esc(saved[k])}" aria-label="${tm?"Segundos":"Repetições"} da série ${k+1}">`).join("")}</div>`;
+}
+function logItems(d,s,ex){
+  return ex.map(e=>{const n=doneN(S,d.key,e),raw=((s.reps||{})[e.id])||[],r=Array.from({length:e.s},(_,k)=>raw[k]===""||raw[k]==null||isNaN(+raw[k])?null:+raw[k]);
+    if(!n&&!r.some(x=>x!=null))return null;
+    return{n:e.n,v:e.u&&carga(e,S)!=null?carga(e,S):null,u:e.u||null,s:n,m:e.s+"×"+e.r,r:r.some(x=>x!=null)?r:null,tm:workSecs(e)>0?1:0}}).filter(Boolean);
 }
 function bindDays(){document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{V.day=b.dataset.day;stopTimer();render();scrollTo(0,0)})}
 function curDay(){return dayOf(planOf(me.id),V.day)}
@@ -324,7 +336,9 @@ document.addEventListener("click",ev=>{
     v=Math.max(0,Math.round((v+(a==="plus"?step:-step))*10)/10);inp.value=v;S.cargas[e.ck]=v;saveState()}
 });
 document.addEventListener("change",ev=>{
-  if(V.tab!=="treino"||V.who!==me.id)return;const inp=ev.target;if(inp.tagName!=="INPUT"||!inp.closest(".load"))return;
+  if(V.tab!=="treino"||V.who!==me.id)return;const inp=ev.target;
+  if(inp.tagName==="INPUT"&&inp.dataset.rep!=null){const card=inp.closest(".ex"),s=sess(S,V.day);s.reps=s.reps||{};const a=s.reps[card.dataset.id]=s.reps[card.dataset.id]||[];
+    a[+inp.dataset.rep]=inp.value===""?null:Math.max(0,parseInt(inp.value)||0);saveState();return}if(inp.tagName!=="INPUT"||!inp.closest(".load"))return;
   const e=act(curDay().ex.find(x=>x.id===inp.closest(".ex").dataset.id),S),v=parseFloat(String(inp.value).replace(",","."));
   S.cargas[e.ck]=isNaN(v)?null:v;saveState();
 });
@@ -351,7 +365,7 @@ $("sheet").addEventListener("click",ev=>{
   if(ev.target.id==="sendsum"){shareText(resumoTexto(curDay()));return}
   if(ev.target.id==="savehist"){
     const d=curDay(),s=sess(S,d.key),ex=d.ex.map(e=>act(e,S));
-    const entry={t:Date.now(),dia:d.key,nome:d.nome,semana:S.semana,feitos:ex.filter(e=>doneN(S,d.key,e)>=e.s).length,total:ex.length,min:s.inicio?Math.max(1,Math.round((Date.now()-s.inicio)/60000)):0,itens:ex.filter(e=>e.u&&carga(e,S)!=null).map(e=>({n:e.n,v:carga(e,S),u:e.u})),relatos:relatosHoje(d).map(([e,r])=>({n:e.n,ok:r.ok,peso:r.peso,u:r.u,reps:r.reps,txt:r.txt}))};
+    const entry={t:Date.now(),dia:d.key,nome:d.nome,semana:S.semana,feitos:ex.filter(e=>doneN(S,d.key,e)>=e.s).length,total:ex.length,min:s.inicio?Math.max(1,Math.round((Date.now()-s.inicio)/60000)):0,itens:ex.filter(e=>e.u&&carga(e,S)!=null).map(e=>({n:e.n,v:carga(e,S),u:e.u})),ex:logItems(d,s,ex),relatos:relatosHoje(d).map(([e,r])=>({n:e.n,ok:r.ok,peso:r.peso,u:r.u,reps:r.reps,txt:r.txt}))};
     S.hist.unshift(entry);S.hist=S.hist.slice(0,300);S.sessao[d.key]={sets:{},inicio:null};saveState();stopTimer();
     $("sheet").classList.remove("show");render();scrollTo(0,0);toast("Treino salvo. Boa!");
   }
