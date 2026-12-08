@@ -52,12 +52,12 @@ function buildRows(id){
   const st=C.stateOf(id),rows=[];
   for(const h of (st.hist||[])){
     const items=h.ex||(h.itens||[]).map(i=>({n:i.n,v:i.v,u:i.u,s:null,r:null,m:null}));
-    for(const it of items)rows.push({t:h.t,treino:h.nome||h.dia,sem:h.semana,n:it.n,v:it.v==null?null:+it.v,u:it.u||"",s:it.s,r:it.r||null,m:it.m||null,tm:!!it.tm,ms:musOf(it.n)});
+    for(const it of items)rows.push({t:h.t,treino:h.nome||h.dia,sem:h.semana,hotel:!!h.hotel,n:it.n,v:it.v==null?null:+it.v,cs:it.cs||null,u:it.u||"",s:it.s,r:it.r||null,m:it.m||null,tm:!!it.tm,ms:musOf(it.n)});
   }
   rows.sort((a,b)=>a.t-b.t);
   const last={};                         // delta e recorde, em ordem cronológica
   for(const r of rows){
-    if(r.v!=null){const p=last[r.n];r.d=p?r.v-p.v:null;r.pr=!!p&&r.v>Math.max(...p.all);last[r.n]={v:r.v,all:[...(p?p.all:[]),r.v]}}
+    if(r.v!=null&&!r.hotel){const p=last[r.n];r.d=p?r.v-p.v:null;r.pr=!!p&&r.v>Math.max(...p.all);last[r.n]={v:r.v,all:[...(p?p.all:[]),r.v]}}
   }
   return rows.reverse();
 }
@@ -73,8 +73,8 @@ function tableHTML(){
   for(const r of rows){
     if(shown>=lim)break;
     const key=r.t+"|"+r.treino;
-    if(key!==cur){cur=key;out+=`<tr class="sh"><th colspan="3">${C.esc(dateLong(r.t))} · ${C.esc(r.treino||"")}${r.sem?" · sem "+Number(r.sem):""}</th></tr>`}
-    const carga=r.v==null?"—":`${fN(r.v)} <small>${C.esc(shortU(r.u))}</small>`;
+    if(key!==cur){cur=key;out+=`<tr class="sh"><th colspan="3">${C.esc(dateLong(r.t))} · ${C.esc(r.treino||"")}${r.sem?" · sem "+Number(r.sem):""}${r.hotel?" · fora da evolução":""}</th></tr>`}
+    const carga=r.v==null?"—":`${r.cs?r.cs.map(fN).join(" / "):fN(r.v)} <small>${C.esc(shortU(r.u))}</small>`;
     const dl=r.d?`<small class="${r.d>0?"up":"dn"}">${r.d>0?"▲ +":"▼ "}${fN(r.d)}</small>`:"";
     const reps=r.r&&r.r.some(x=>x!=null)?r.r.map(x=>x==null?"–":x).join(" / ")+(r.tm?" s":""):(r.m?`<small>meta ${C.esc(r.m)}</small>`:"—");
     out+=`<tr><td class="pe">${C.esc(r.n)}${r.pr?` <span class="pr" title="Recorde de carga">🏆</span>`:""}</td><td class="pn">${carga}${dl?"<br>"+dl:""}</td><td class="pn">${reps}</td></tr>`;
@@ -86,7 +86,7 @@ function tableHTML(){
 
 // ---------- gráficos ----------
 function seriesLoad(){
-  const rows=buildRows(who).filter(r=>r.v!=null&&r.ms.length&&match(r.ms));
+  const rows=buildRows(who).filter(r=>r.v!=null&&!r.hotel&&r.ms.length&&match(r.ms));
   const by={};for(const r of rows.slice().reverse())(by[r.n]=by[r.n]||[]).push({t:r.t,v:r.v,u:r.u});
   return Object.entries(by).map(([n,p])=>({n,p,u:p[0].u})).sort((a,b)=>b.p.length-a.p.length);
 }
@@ -118,20 +118,25 @@ function lineSVG(series,W,H){
     g+=s.p.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.6" fill="${c}"><title>${C.esc(s.n)}: ${fN(p.v)} ${C.esc(shortU(p.u))} em ${dateTxt(p.t)}</title></circle>`).join("")});
   return g;
 }
-const HIDE=new Set();       // séries escondidas pelo usuário (por nome)
+const HIDE=new Set();       // escolhas do usuário: "id+nome" = escondida; "+id+nome" = mostrada fora do padrão
+let LEGALL=false;
+// padrão: até 4 linhas, só exercícios com 2+ registros (se nenhum tiver, mostra até 4 pontos soltos)
+const defVis=(series,s)=>series.indexOf(s)<4&&(s.p.length>1||series.every(x=>x.p.length<2));
+const isVis=(id,series,s)=>HIDE.has(id+s.n)?false:(defVis(series,s)||HIDE.has("+"+id+s.n));
 function chartBlock(id,title,series,unitLabel){
   if(!series.length)return"";
   series.forEach((s,i)=>s.c=PAL[i%PAL.length]);
-  const vis=series.filter((s,i)=>HIDE.has(id+s.n)?false:(i<6||HIDE.has("+"+id+s.n)));
+  const vis=series.filter(s=>isVis(id,series,s));
+  const shown=LEGALL?series:series.slice(0,8),extra=series.length-shown.length;
   return`<div class="card"><div class="row"><b>${title}</b><span class="meta">${unitLabel}</span></div>
 <div class="chart"><svg data-pln="${id}" role="img" aria-label="${C.esc(title)}"></svg></div>
-<div class="lg">${series.map((s,i)=>{const on=vis.includes(s);const last=s.p[s.p.length-1];
- return`<button class="lgi" data-lg="${C.esc(id+"|"+s.n)}" aria-pressed="${on}"><i style="background:${s.c}"></i>${C.esc(s.n)} <small>${fN(last.v)}</small></button>`}).join("")}</div></div>`;
+<div class="lg">${shown.map(s=>{const on=vis.includes(s);const last=s.p[s.p.length-1];
+ return`<button class="lgi" data-lg="${C.esc(id+"|"+s.n)}" aria-pressed="${on}"><i style="background:${s.c}"></i>${C.esc(s.n)} <small>${fN(last.v)}</small></button>`}).join("")}${extra>0||LEGALL&&series.length>8?`<button class="lgi" data-legall="1">${LEGALL?"Mostrar menos":"+ "+extra+" exercícios"}</button>`:""}</div></div>`;
 }
 function drawCharts(){
   document.querySelectorAll("[data-pln]").forEach(svg=>{
     const id=svg.dataset.pln,series=(id==="carga"?lastLoad:lastTime);
-    const vis=series.filter((s,i)=>HIDE.has(id+s.n)?false:(i<6||HIDE.has("+"+id+s.n)));
+    const vis=series.filter(s=>isVis(id,series,s));
     const W=svg.clientWidth,H=svg.clientHeight;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=lineSVG(vis,W,H);
   });
 }
@@ -186,10 +191,11 @@ document.addEventListener("click",ev=>{
   if(ev.target.closest("#plnAll")){SEL=new Set(ALL);update();return}
   const v=ev.target.closest("[data-view]");if(v&&viewer){viewer.turnTo(+v.dataset.view);return}
   if(ev.target.id==="plnmore"){C.V.plnMore=true;update();return}
-  const l=ev.target.closest("[data-lg]");if(l){const [id,...n]=l.dataset.lg.split("|"),name=n.join("|"),k=id+name,series=id==="carga"?lastLoad:lastTime,idx=series.findIndex(s=>s.n===name);
+  const l=ev.target.closest("[data-lg]");if(l){const [id,...n]=l.dataset.lg.split("|"),name=n.join("|"),k=id+name,series=id==="carga"?lastLoad:lastTime,s=series.find(x=>x.n===name);
     const on=l.getAttribute("aria-pressed")==="true";
-    if(on){HIDE.add(k);HIDE.delete("+"+k)}else{HIDE.delete(k);if(idx>=6)HIDE.add("+"+k)}
+    if(on){HIDE.add(k);HIDE.delete("+"+k)}else{HIDE.delete(k);if(s&&!defVis(series,s))HIDE.add("+"+k)}
     update()}
+  if(ev.target.closest("[data-legall]")){LEGALL=!LEGALL;update()}
 });
 new ResizeObserver(()=>drawCharts()).observe(document.body);
 

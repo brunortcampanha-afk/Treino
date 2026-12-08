@@ -595,7 +595,7 @@ async function boot(session){
   $("app").innerHTML=`<p class="empty">Carregando…</p>`;
   try{await loadAll();if(myMember()&&G.profiles[me.id])await ensureMyPlan()}
   catch(e){$("app").innerHTML=`<div class="login"><h1>Ops</h1><p>Não consegui carregar os dados. Verifique a internet e tente de novo.</p><p class="ref">${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>`;return}
-  fixHistQuarta();V.who=me.id;render();
+  fixHistQuarta();fixHistLucca();V.who=me.id;render();
 }
 // Treino de quarta 02/12 feito antes do app novo: entra uma vez no histórico do Bruno
 function fixHistQuarta(){
@@ -608,6 +608,17 @@ function fixHistQuarta(){
     S.hist.sort((a,b)=>b.t-a.t);
   }
   S.fix0212=true;saveState();
+}
+// Importa a planilha de dezembro do Lucca (uma vez) para o histórico dele
+function fixHistLucca(){
+  const mm=myMember();if(!mm||tplKey(mm)!=="lucca"||S.impDez26||!window.LUCCA_IMPORT)return;
+  S.hist=S.hist||[];
+  for(const e of LUCCA_IMPORT){
+    if(S.hist.some(h=>h.imp&&h.t===e.t))continue;
+    S.hist.push({t:e.t,dia:e.dia,nome:e.nome,semana:e.semana,hotel:e.hotel||undefined,imp:"planilha-dez26",feitos:e.ex.length,total:e.ex.length,min:0,
+      itens:e.ex.filter(x=>x.v!=null).map(x=>({n:x.n,v:x.v,u:x.u})),ex:e.ex,relatos:[]});
+  }
+  S.hist.sort((a,b)=>b.t-a.t);S.impDez26=true;saveState();
 }
 let booted,started=false;
 sb.auth.onAuthStateChange((ev,session)=>{const id=session?session.user.id:null;if(ev==="PASSWORD_RECOVERY"){recovering=true;me=session&&session.user;booted=id;started=true;setTimeout(()=>boot(session),0);return}if(started&&id===booted)return;started=true;booted=id;setTimeout(()=>boot(session),0)});

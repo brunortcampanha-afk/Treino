@@ -164,7 +164,7 @@ details ul{margin:0;padding-left:18px;font-size:12.7px}details li{margin:2px 0}
 .tbl thead th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:600;color:var(--mute);padding:8px 10px;font-size:11px}
 .tbl tr.sh th{background:var(--soft);text-align:left;font:700 14.7px "Barlow Condensed",sans-serif;padding:7px 10px;border-top:1px solid var(--line)}
 .tbl td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
-.tbl td.pe{width:44%}.tbl td.pn{font:600 14.7px "Barlow Condensed",sans-serif;white-space:nowrap}
+.tbl td.pe{width:40%}.tbl td.pn{font:600 14.7px "Barlow Condensed",sans-serif}.tbl td.pn small{white-space:nowrap}
 .tbl small{font:500 10.8px Inter,sans-serif;color:var(--mute)}
 .tbl small.up{color:var(--ok)}.tbl small.dn{color:var(--acc)}
 .body3d{position:relative;height:min(62vh,440px);min-height:320px;border-radius:12px;background:var(--soft);overflow:hidden}

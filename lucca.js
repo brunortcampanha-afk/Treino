@@ -127,3 +127,30 @@ const dDom={key:"dom",dia:"Domingo",nome:"Corrida leve",ex:[
 
 window.TEMPLATES.lucca={versao:1,blocos:{},days:[dA,dC,dQua,dB,dD,dDom]};
 })();
+
+// Importação única da planilha "treinos_dezembro_2026" (01 a 07/12). Entra no histórico do Lucca no primeiro acesso depois desta versão.
+// cs = carga de cada série; r = repetições feitas (null quando a planilha só tinha a faixa-meta); a semana do hotel não conta na evolução.
+(function(){
+const X=(n,u,s,m,r,cs)=>{const v=cs&&cs.length?Math.max(...cs):null;const it={n,v,u:v==null?null:u,s,m,r:r||null,tm:0};if(cs&&new Set(cs).size>1)it.cs=cs;return it};
+const D=(dia,key,nome,sem,hotel,ex)=>({t:new Date(dia+"T19:00:00-03:00").getTime(),dia:key,nome,semana:sem,hotel:!!hotel,ex});
+const A="Treino A — Costas e bíceps",C="Treino C — Peito, ombro e tríceps",B="Treino B — Perna",DD="Treino D — Superior C (ombro, costas, braços e abdômen)";
+window.LUCCA_IMPORT=[
+ D("2026-12-01","ter",B,1,0,[
+  X("Agachamento livre","kg",3,"3×8–12",null,[20,25,25]),X("Leg press","kg",3,"3×8",null,[60,60,60]),X("Stiff","kg cada mão",3,"3×10–12",null,[14,14,16]),
+  X("Cadeira flexora","kg",3,"3×10–12",null,[75,75,75]),X("Cadeira extensora unilateral","kg",2,"2×10",null,[20,20]),X("Panturrilha em pé","kg",4,"4×15",null,[40,40,40,40])]),
+ D("2026-12-02","qua",A,1,0,[
+  X("Barra assistida","kg de ajuda",3,"3×6–10",[8,5,7],[35,30,30]),X("Puxada aberta","kg",3,"3×8–10",[10,9,8],[40,45,45]),X("Remada baixa","kg",4,"4×8–10",[10,10,8,8],[40,45,45,45]),
+  X("Serrote","kg",3,"3×10–12",[10,12,10],[24,24,24]),X("Crucifixo invertido","kg",3,"3×12–15",[12,15,10],[37.5,37.5,45]),X("Rosca alternada","kg cada mão",3,"3×8–10",[10,12,8],[12,12,14]),X("Rosca martelo","kg cada mão",2,"2×10–12",[12,10],[10,10])]),
+ D("2026-12-03","qui",C,1,0,[
+  X("Supino reto","kg",4,"4×6–8",[10,9,6,6],[20,22.5,25,25]),X("Paralela assistida","kg de ajuda",3,"3×8–12",[10,8,8],[35,25,25]),X("Supino inclinado com halteres","kg cada mão",3,"3×8–10",[10,10,8],[20,20,22]),
+  X("Desenvolvimento com halteres","kg cada mão",3,"3×8–10",[7,7,7],[16,16,16]),X("Elevação lateral","kg cada mão",4,"4×12–15",[14,11,11,10],[9,9,9,9]),X("Tríceps testa","kg",3,"3×8–10",[10,9,8],[35,35,35]),
+  X("Tríceps corda","kg",2,"2×10–12",[8,7],[40,40]),X("Flexão","kg",2,"2×até perto da falha",[8,6],null)]),
+ D("2026-12-05","sab",DD,1,0,[
+  X("Supino inclinado com halteres","kg cada mão",3,"3×10–12",[8,10,9],[20,20,20]),X("Chin-up (pegada supinada)","kg",3,"3×5–8",[7,4,7],null),X("Elevação lateral na polia","kg",4,"4×12–20",[18,18,11,8],[5,5,10,10]),
+  X("Crucifixo invertido","kg",3,"3×12–15",[15,12,14],[37.5,45,45]),X("Rosca Scott","kg",3,"3×10–12",[14,12,10],[20,25,25]),X("Rosca inclinada","kg cada mão",2,"2×10–12",[10,10],[10,10]),
+  X("Tríceps francês","kg",2,"2×10–12",[12,7],[30,35]),X("Flexão fechada","kg",2,"2×até perto da falha",[10,8],null)]),
+ D("2026-12-07","seg",A+" (adaptado, hotel)",2,1,[
+  X("Barra fixa","kg",3,"3×6–10",[5,4,4],null),X("Puxada aberta","kg",4,"4×8–10",[10,8,10,8],[45,45,45,45]),X("Remada baixa","kg",3,"3×8–10",[12,12,10],[30,40,40]),
+  X("Serrote","kg",3,"3×10–12",[12,10,10],[22,22,22]),X("Crucifixo invertido","kg",3,"3×12–15",[12,12,12],null),X("Rosca alternada","kg cada mão",3,"3×8–10",[10,9,7],[14,14,14])])
+];
+})();
