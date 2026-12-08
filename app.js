@@ -71,7 +71,9 @@ window.addEventListener("offline",()=>setOnline(false));
 
 // atualizações do treino-modelo para quem já tem treino salvo (não mexe no que a pessoa editou)
 const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!plan.days.some(d=>d.key===k)){const d=tpl.days.find(x=>x.key===k);if(d)plan.days.push(JSON.parse(JSON.stringify(d)))}}
-  const ord=["seg","ter","qua","qui","sex","sab","dom"];plan.days.sort((a,b)=>ord.indexOf(a.key)-ord.indexOf(b.key))}}]};
+  const ord=["seg","ter","qua","qui","sex","sab","dom"];plan.days.sort((a,b)=>ord.indexOf(a.key)-ord.indexOf(b.key))}},
+ {v:3,run(plan,tpl){for(const x of(tpl.extras||[])){if(!plan.days.some(d=>d.key===x.key))plan.days.push(JSON.parse(JSON.stringify(x)))}
+  plan.days.sort((a,b)=>dayOrd(a)-dayOrd(b))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!mm.modelo)return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[mm.modelo],list=MIGRATIONS[mm.modelo]||[];
@@ -101,10 +103,13 @@ function act(e,st){const i=(st.troca||{})[e.id]||0,a=i&&e.alts&&e.alts[i-1];retu
 const carga=(e,st)=>{const k=e.ck||e.id;return k in (st.cargas||{})?st.cargas[k]:e.c};
 const sess=(st,d)=>(st.sessao[d]||(st.sessao[d]={sets:{},inicio:null}));
 const doneN=(st,d,e)=>((st.sessao[d]||{}).sets||{})[e.id]||0;
+const dayOrd=d=>d.extra?7+WD.indexOf(d.extra):(WD.indexOf(d.key)+6)%7; // treinos extras (viagem) ficam depois da semana
+const dayTab=d=>d.tab||d.dia.slice(0,3);
 function todayKey(plan){
   if(!plan||!plan.days.length)return null;
-  const wd=new Date().getDay();
-  for(let i=0;i<7;i++){const k=WD[(wd+i)%7];const d=plan.days.find(x=>x.key===k);if(d)return d.key}
+  const wd=new Date().getDay(),hoje=new Date().toLocaleDateString("sv");
+  const extra=k=>plan.days.find(x=>x.extra===k&&(!x.ate||x.ate>=hoje)); // treino extra do dia tem prioridade
+  for(let i=0;i<7;i++){const k=WD[(wd+i)%7];const d=(i===0&&extra(k))||plan.days.find(x=>x.key===k);if(d)return d.key}
   return plan.days[0].key;
 }
 const dayOf=(plan,k)=>plan.days.find(d=>d.key===k)||plan.days[0];
@@ -254,7 +259,7 @@ function renderTreino(){
     $("app").innerHTML=`${offbar()}<header class="head"><h1>Treino</h1>${whoChips()}</header><p class="empty">${ro?`O treino de ${esc(nm)} ainda não foi montado.`:"Seu treino ainda não foi montado. O Claude vai montar com base no seu perfil."}</p>
 <div class="pad"><div class="card"><b>Perfil de ${ro?esc(nm):"você"}</b><ul class="list">${F.map(([k,v])=>`<li><span>${k}</span><span style="white-space:normal;text-align:right">${esc(v||"—")}</span></li>`).join("")}</ul><p class="ref">Mande um print desta tela para o Claude montar o treino.</p></div></div>`;return}
   if(!V.day||(V.day!=="hist"&&!pl.days.some(d=>d.key===V.day)))V.day=todayKey(pl);
-  const tabs=[...pl.days.map(d=>[d.key,d.dia.slice(0,3)]),["hist","Histórico"]];
+  const tabs=[...pl.days.map(d=>[d.key,dayTab(d)]),["hist","Histórico"]];
   const head=`${offbar()}<header class="head">${whoChips()}<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-day="${esc(k)}" aria-selected="${V.day===k}">${esc(l)}</button>`).join("")}</div>`;
   if(V.day==="hist"){$("app").innerHTML=head+`<div class="row" style="margin-top:10px"><h1>Histórico<small>${ro?esc(nm):"Treinos concluídos"}</small></h1></div></header><div class="pad" id="main">${histHTML(V.who)}</div>`;bindDays();return}
   const d=dayOf(pl,V.day);
@@ -539,8 +544,8 @@ function renderEditor(){
   if(!ED)ED=JSON.parse(JSON.stringify(planOf(me.id)||{versao:1,blocos:{},days:[]}));
   const di=Math.min(V.edDay,Math.max(0,ED.days.length-1)),d=ED.days[di];
   $("app").innerHTML=`${offbar()}<header class="head"><div class="row"><h1>Editar treino<small>As mudanças só valem ao salvar</small></h1></div>
-<div class="tabs">${ED.days.map((x,i)=>`<button class="tab" data-ed="${i}" aria-selected="${i===di}">${esc(x.dia.slice(0,3))}</button>`).join("")}<button class="tab" id="addday">+ Dia</button></div></header><div class="pad">
-${d?`<div class="card"><div class="grid2"><label class="field" style="margin-top:0"><span>Dia</span><select id="dkey">${WD.map((k,i)=>`<option value="${k}"${k===d.key?" selected":""}>${["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][i]}</option>`).join("")}</select></label>
+<div class="tabs">${ED.days.map((x,i)=>`<button class="tab" data-ed="${i}" aria-selected="${i===di}">${esc(dayTab(x))}</button>`).join("")}<button class="tab" id="addday">+ Dia</button></div></header><div class="pad">
+${d?`<div class="card"><div class="grid2"><label class="field" style="margin-top:0"><span>Dia</span>${d.extra?`<input value="${esc(d.dia)}" disabled>`:`<select id="dkey">${WD.map((k,i)=>`<option value="${k}"${k===d.key?" selected":""}>${["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][i]}</option>`).join("")}</select>`}</label>
 <label class="field" style="margin-top:0"><span>Nome do treino</span><input id="dnome" value="${esc(d.nome)}"></label></div><button class="lnk warn" id="delday">Excluir este dia</button></div>
 ${d.ex.map((e,i)=>`<div class="edrow" data-ei="${i}"><label class="field" style="margin-top:0"><span>Exercício ${i+1}</span><input data-f="n" value="${esc(e.n)}"></label>
 <div class="grid2"><label class="field"><span>Séries</span><input data-f="s" type="number" min="1" value="${esc(e.s)}"></label><label class="field"><span>Reps ou tempo</span><input data-f="r" value="${esc(e.r)}" placeholder="12 ou 40s"></label>
@@ -550,7 +555,7 @@ ${d.ex.map((e,i)=>`<div class="edrow" data-ei="${i}"><label class="field" style=
 <div class="row" style="margin-top:8px"><div style="display:flex;gap:6px"><button data-mv="-1" aria-label="Subir">↑</button><button data-mv="1" aria-label="Descer">↓</button></div><button class="lnk warn" data-del>Excluir</button></div></div>`).join("")}
 <button class="btn" id="addex" style="width:100%;margin-top:12px">+ Adicionar exercício</button>`:`<p class="empty">Nenhum dia. Toque em "+ Dia".</p>`}
 <button class="big" id="edsave">Salvar treino</button><button class="big ghost" id="edcancel" style="margin-top:0">Cancelar</button></div>`;
-  const sync=()=>{if(!d)return;d.key=$("dkey").value;d.dia=$("dkey").selectedOptions[0].text;d.nome=$("dnome").value.trim()||d.nome;
+  const sync=()=>{if(!d)return;if(!d.extra){d.key=$("dkey").value;d.dia=$("dkey").selectedOptions[0].text}d.nome=$("dnome").value.trim()||d.nome;
     document.querySelectorAll(".edrow").forEach(row=>{const e=d.ex[+row.dataset.ei];row.querySelectorAll("[data-f]").forEach(inp=>{const f=inp.dataset.f;let v=inp.value.trim();
       if(f==="s"||f==="d")v=Math.max(f==="s"?1:0,parseInt(v)||0);else if(f==="c")v=v===""?null:parseFloat(v.replace(",","."));
       if(f==="u"&&!v){delete e.u;delete e.c;return}e[f]=v})})};
@@ -562,7 +567,7 @@ ${d.ex.map((e,i)=>`<div class="edrow" data-ei="${i}"><label class="field" style=
       row.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{sync();const j=i+(+b.dataset.mv);if(j<0||j>=d.ex.length)return;[d.ex[i],d.ex[j]]=[d.ex[j],d.ex[i]];renderEditor()});
       row.querySelector("[data-del]").onclick=ev=>{if(ev.target.dataset.armed!=="1"){ev.target.dataset.armed="1";ev.target.textContent="Toque de novo";return}sync();d.ex.splice(i,1);renderEditor()}})}
   $("edsave").onclick=async()=>{sync();const keys=ED.days.map(x=>x.key);if(new Set(keys).size!==keys.length)return toast("Dois treinos no mesmo dia da semana. Ajuste antes de salvar.");
-    ED.days.sort((a,b)=>((WD.indexOf(a.key)+6)%7)-((WD.indexOf(b.key)+6)%7));
+    ED.days.sort((a,b)=>dayOrd(a)-dayOrd(b));
     const r=await sb.from("plans").upsert({user_id:me.id,data:ED,updated_at:new Date().toISOString()});if(r.error)return toast("Não salvou (sem internet?)");
     G.plans[me.id]=ED;ED=null;toast("Treino salvo");V.who=me.id;V.day=null;nav("treino")};
   $("edcancel").onclick=()=>{ED=null;nav("treino")};
