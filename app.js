@@ -285,7 +285,7 @@ ${ro?"":`<button class="chk" data-act="all" aria-label="Marcar ${esc(e.n)} como 
 ${e.u?(ro?`<p class="ro">Carga: <b>${c==null?"—":fmtNum(c)}</b> ${esc(e.u)}</p>`:`<div class="load"><button data-act="minus" aria-label="Diminuir carga">−</button><label><input type="number" inputmode="decimal" step="0.5" min="0" value="${c==null?"":esc(c)}" placeholder="testar" aria-label="Carga de ${esc(e.n)}"><span>${esc(e.u)}</span></label><button data-act="plus" aria-label="Aumentar carga">+</button></div>`):""}
 ${e.s>1&&!ro?`<div class="sets">${n<e.s?`<button class="go" data-act="start">▶ ${workSecs(e)?"Iniciar":"Cronômetro"}</button>`:""}${Array.from({length:e.s},(_,k)=>`<button class="set${k<n?" on":""}" data-act="set" data-k="${k}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}</div>`:""}
 ${e.s>1&&!ro?repsRow(e,d):""}
-${ro?"":`<div class="acts"><button data-act="video">🎥 Gravar execução</button><button data-act="relato">💬 Como foi</button></div>`}
+${ro?"":`<div class="acts"><button data-act="video">🎥 Gravar execução</button><button data-act="vids">🎞 Meus vídeos</button><button data-act="relato">💬 Como foi</button></div>`}
 ${lastRelatoHTML(e,st)}
 ${e.ajustes&&!ro?`<div class="mine" hidden><b>Seus ajustes · ${esc(e.ajustes.data)}</b><ul>${e.ajustes.itens.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
 <div class="foot"><details><summary>Como fazer</summary><p>${esc(e.dica||"")}</p>${e.ok?`<p class="tip ok">Acerte o movimento</p><ul>${e.ok.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${e.cu?`<p class="tip cu">Evite lesão</p><ul>${e.cu.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${e.ref?`<p class="ref">${esc(e.ref)}</p>`:""}${e.swapped?`<p class="ref">Substituto de: ${esc(e.orig)}. Regra geral: carga que deixe 2 reps de sobra, coluna neutra e movimento controlado.</p>`:""}<a class="vid" href="${yt(e.n)}" target="_blank" rel="noopener">▶ Ver vídeo do exercício</a></details>
@@ -327,6 +327,7 @@ document.addEventListener("click",ev=>{
   const e0=curDay().ex.find(x=>x.id===card.dataset.id);if(!e0)return;const e=act(e0,S),n=doneN(S,V.day,e),a=b.dataset.act;
   if(a==="swap")return openSwap(e0);
   if(a==="video")return pickVideo(e);
+  if(a==="vids")return openVids(e);
   if(a==="relato")return openRelato(e);
   if(a==="fix"){const m=card.querySelector(".mine");m.hidden=!m.hidden;b.classList.toggle("on",!m.hidden);return}
   if(a==="start")return startWork(e);
@@ -436,7 +437,7 @@ vidInput.onchange=async()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vi
 <video src="${url}" controls playsinline style="width:100%;max-height:40vh;border-radius:14px;background:#000;margin-top:8px"></video>
 <label class="field"><span>Quer perguntar algo sobre a execução? (opcional)</span><textarea id="vtxt" placeholder="Ex.: senti a lombar no fim, a amplitude está boa?"></textarea></label>
 <p class="ref" id="vst">Preparando o vídeo…</p><div class="bar"><i id="vbar" style="width:0%"></i></div>
-<button class="big" id="vsend" disabled>Aguarde…</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>`;
+<button class="big" id="vsave" disabled>Aguarde…</button><button class="btn" id="vsend" disabled style="width:100%;margin-bottom:8px">Enviar ao Claude</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>`;
   $("sheet").classList.add("show");
   let out=f,ext=(f.name.split(".").pop()||"mp4").toLowerCase(),type=f.type||"video/mp4";
   if(f.size>8*1048576){
@@ -446,8 +447,12 @@ vidInput.onchange=async()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vi
   }
   if(!$("vsend"))return; // fechou a janela
   const file=new File([out],asciiName(e.n)+"."+ext,{type});
-  $("vbar").style.width="100%";$("vst").textContent=`Pronto: ${MB(file.size)}. Na tela de compartilhar, toque no Claude.`;
-  const b=$("vsend");b.disabled=false;b.textContent="Enviar ao Claude";
+  $("vbar").style.width="100%";$("vst").textContent=`Pronto: ${MB(file.size)}. Salve no app (fica neste celular) ou envie ao Claude.`;
+  const sv=$("vsave");sv.disabled=false;sv.textContent="Salvar no app";
+  sv.onclick=async()=>{sv.disabled=true;try{await vidPut({u:me.id,n:e.n,exId:e.id,t:Date.now(),dia:V.day,nome:curDay().nome,presc:prescr(e),carga:e.u&&carga(e,S)!=null?fmtNum(carga(e,S))+" "+e.u:"",note:$("vtxt").value.trim(),file});
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+    $("sheet").classList.remove("show");toast("Vídeo salvo no app")}catch(err){sv.disabled=false;toast("Não consegui salvar: "+(err&&err.name||"erro"))}};
+  const b=$("vsend");b.disabled=false;
   b.onclick=async()=>{const q=$("vtxt").value.trim();const text=`Analise minha execução no vídeo.
 Treino: ${cabecalho()}
 Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""} · ${prescr(e)}${e.u&&carga(e,S)!=null?" · "+fmtNum(carga(e,S))+" "+e.u:""}${q?"\nDúvida: "+q:""}`;
@@ -459,6 +464,31 @@ Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""} · ${prescr(e)}$
     const dl=URL.createObjectURL(file),a=document.createElement("a");a.href=dl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
     toast("Vídeo salvo em Downloads. Anexe na conversa com o Claude");shareFallback(text,why)};
 };
+// vídeos salvos no app (ficam só neste celular, em IndexedDB)
+const vdb=()=>new Promise((ok,bad)=>{const r=indexedDB.open("blfit-videos",1);r.onupgradeneeded=()=>{r.result.createObjectStore("v",{keyPath:"id",autoIncrement:true})};r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)});
+const vreq=(mode,fn)=>vdb().then(d=>new Promise((ok,bad)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>bad(t.error);t.onabort=()=>bad(t.error)}));
+const vidPut=o=>vreq("readwrite",s=>s.add(o));
+const vidDel=id=>vreq("readwrite",s=>s.delete(id));
+const vidAll=()=>vreq("readonly",s=>s.getAll());
+let vurls=[];
+async function openVids(e){
+  vurls.forEach(u=>URL.revokeObjectURL(u));vurls=[];
+  let list=[];try{list=((await vidAll())||[]).filter(v=>v.u===me.id&&v.n===e.n).sort((a,b)=>b.t-a.t)}catch(err){}
+  $("panel").innerHTML=`<h2>Vídeos: ${esc(e.n)}</h2><p class="meta">Ficam salvos neste celular. Se limpar os dados do navegador ou trocar de aparelho, eles somem.</p>
+${list.length?list.map(v=>{const u=URL.createObjectURL(v.file);vurls.push(u);
+ return`<div class="vid" data-vid="${v.id}"><video src="${u}" controls playsinline preload="metadata" style="width:100%;max-height:34vh;border-radius:14px;background:#000"></video>
+<p class="meta">${esc(new Date(v.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${esc(v.nome||"")} · ${esc(v.presc||"")}${v.carga?" · "+esc(v.carga):""}${v.note?`<br>${esc(v.note)}`:""}</p>
+<div class="acts"><button data-vsend="${v.id}">Enviar ao Claude</button><button class="warn" data-vdel="${v.id}">Apagar</button></div></div>`}).join(""):`<p class="empty">Nenhum vídeo salvo para este exercício ainda.</p>`}
+<button class="big" data-vnew style="margin-top:10px">🎥 Gravar novo</button><button class="big ghost" data-close style="margin-top:0">Fechar</button>`;
+  $("sheet").classList.add("show");
+  $("panel").querySelector("[data-vnew]").onclick=()=>{$("sheet").classList.remove("show");pickVideo(e)};
+  $("panel").querySelectorAll("[data-vdel]").forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Toque de novo";return}
+    await vidDel(+b.dataset.vdel);openVids(e)});
+  $("panel").querySelectorAll("[data-vsend]").forEach(b=>b.onclick=async()=>{const v=list.find(x=>x.id===+b.dataset.vsend);if(!v)return;
+    const text=`Analise minha execução no vídeo.\nExercício: ${v.n} · ${v.presc||""}${v.carga?" · "+v.carga:""}${v.note?"\nDúvida: "+v.note:""}`,t0=Date.now();
+    if(navigator.canShare&&navigator.canShare({files:[v.file]})){try{return await navigator.share({files:[v.file],text})}catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return}}
+    const dl=URL.createObjectURL(v.file),a=document.createElement("a");a.href=dl;a.download=v.file.name;document.body.appendChild(a);a.click();a.remove();toast("Vídeo salvo em Downloads. Anexe na conversa com o Claude")});
+}
 function openRelato(e){
   const c=carga(e,S);let ok="sim";
   $("panel").innerHTML=`<h2>Como foi?</h2><p class="meta">${esc(e.n)} · ${esc(prescr(e))}</p>
