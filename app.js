@@ -69,21 +69,22 @@ function setOnline(v){if(online!==v){online=v;const b=$("offbar");if(b)b.hidden=
 window.addEventListener("online",()=>{setOnline(true);if(dirty)pushState()});
 window.addEventListener("offline",()=>setOnline(false));
 
+const tplKey=m=>m.modelo||(m.nome||"").trim().toLowerCase(); // sem modelo definido, usa o nome (ex.: Lucca)
 // atualizações do treino-modelo para quem já tem treino salvo (não mexe no que a pessoa editou)
 const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!plan.days.some(d=>d.key===k)){const d=tpl.days.find(x=>x.key===k);if(d)plan.days.push(JSON.parse(JSON.stringify(d)))}}
   const ord=["seg","ter","qua","qui","sex","sab","dom"];plan.days.sort((a,b)=>ord.indexOf(a.key)-ord.indexOf(b.key))}},
  {v:3,run(plan,tpl){for(const x of(tpl.extras||[])){if(!plan.days.some(d=>d.key===x.key))plan.days.push(JSON.parse(JSON.stringify(x)))}
   plan.days.sort((a,b)=>dayOrd(a)-dayOrd(b))}}]};
 async function migrateMyPlan(){
-  const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!mm.modelo)return;
-  const tpl=window.TEMPLATES&&window.TEMPLATES[mm.modelo],list=MIGRATIONS[mm.modelo]||[];
+  const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
+  const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];
   const todo=list.filter(m=>(plan.versao||1)<m.v);if(!todo.length||!tpl)return;
   const np=JSON.parse(JSON.stringify(plan));todo.forEach(m=>{m.run(np,tpl);np.versao=m.v});
   const r=await sb.from("plans").upsert({user_id:me.id,data:np,updated_at:new Date().toISOString()});if(!r.error)G.plans[me.id]=np;
 }
 async function ensureMyPlan(){
   if(G.plans[me.id])return migrateMyPlan();
-  const mm=myMember(),tpl=mm&&mm.modelo&&window.TEMPLATES&&window.TEMPLATES[mm.modelo];
+  const mm=myMember(),tpl=mm&&tplKey(mm)&&window.TEMPLATES&&window.TEMPLATES[tplKey(mm)];
   if(!tpl)return;
   const plan=JSON.parse(JSON.stringify(tpl));
   const r=await sb.from("plans").upsert({user_id:me.id,data:plan});
