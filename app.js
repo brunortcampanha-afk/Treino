@@ -469,6 +469,7 @@ const vdb=()=>new Promise((ok,bad)=>{const r=indexedDB.open("blfit-videos",1);r.
 const vreq=(mode,fn)=>vdb().then(d=>new Promise((ok,bad)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>bad(t.error);t.onabort=()=>bad(t.error)}));
 const vidPut=o=>vreq("readwrite",s=>s.add(o));
 const vidDel=id=>vreq("readwrite",s=>s.delete(id));
+const ANALISE_IA=false; // botão "Analisar" (API paga via Supabase). Ligue com true quando houver chave e saldo
 const vidSet=o=>vreq("readwrite",s=>s.put(o));
 // Análise por IA: tira 8 quadros do vídeo no próprio celular e manda para a função do Supabase (a chave da API fica lá)
 async function frames8(file,n=8){
@@ -511,7 +512,7 @@ ${list.length?list.map(v=>{const u=URL.createObjectURL(v.file);vurls.push(u);
  return`<div class="vid" data-vid="${v.id}"><video src="${u}" controls playsinline preload="metadata" style="width:100%;max-height:34vh;border-radius:14px;background:#000"></video>
 <p class="meta">${esc(new Date(v.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${esc(v.nome||"")} · ${esc(v.presc||"")}${v.carga?" · "+esc(v.carga):""}${v.note?`<br>${esc(v.note)}`:""}</p>
 <div class="ana" id="ana${v.id}">${v.analise?anaHTML(v.analise):""}</div>
-<div class="acts"><button data-vana="${v.id}">${v.analise?"🔍 Analisar de novo":"🔍 Analisar"}</button><button data-vsend="${v.id}">Enviar ao Claude</button><button class="warn" data-vdel="${v.id}">Apagar</button></div></div>`}).join(""):`<p class="empty">Nenhum vídeo salvo para este exercício ainda.</p>`}
+<div class="acts">${ANALISE_IA?`<button data-vana="${v.id}">${v.analise?"🔍 Analisar de novo":"🔍 Analisar"}</button>`:""}<button data-vsend="${v.id}">Enviar ao Claude</button><button class="warn" data-vdel="${v.id}">Apagar</button></div></div>`}).join(""):`<p class="empty">Nenhum vídeo salvo para este exercício ainda.</p>`}
 <button class="big" data-vnew style="margin-top:10px">🎥 Gravar novo</button><button class="big ghost" data-close style="margin-top:0">Fechar</button>`;
   $("sheet").classList.add("show");
   $("panel").querySelector("[data-vnew]").onclick=()=>{$("sheet").classList.remove("show");pickVideo(e)};
@@ -519,7 +520,7 @@ ${list.length?list.map(v=>{const u=URL.createObjectURL(v.file);vurls.push(u);
     await vidDel(+b.dataset.vdel);openVids(e)});
   $("panel").querySelectorAll("[data-vana]").forEach(b=>b.onclick=()=>{const v=list.find(x=>x.id===+b.dataset.vana);if(v)analisarVideo(v,b,$("ana"+v.id))});
   $("panel").querySelectorAll("[data-vsend]").forEach(b=>b.onclick=async()=>{const v=list.find(x=>x.id===+b.dataset.vsend);if(!v)return;
-    const text=`Analise minha execução no vídeo.\nExercício: ${v.n} · ${v.presc||""}${v.carga?" · "+v.carga:""}${v.note?"\nDúvida: "+v.note:""}`,t0=Date.now();
+    const text=`Analise minha execução no vídeo, como um personal trainer: o que está bom, até 3 pontos a corrigir (com como corrigir), se há risco para articulação ou coluna e uma dica para o próximo treino. Seja curto.\nExercício: ${v.n} · ${v.presc||""}${v.carga?" · "+v.carga:""}${v.note?"\nDúvida: "+v.note:""}`,t0=Date.now();
     if(navigator.canShare&&navigator.canShare({files:[v.file]})){try{return await navigator.share({files:[v.file],text})}catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return}}
     const dl=URL.createObjectURL(v.file),a=document.createElement("a");a.href=dl;a.download=v.file.name;document.body.appendChild(a);a.click();a.remove();toast("Vídeo salvo em Downloads. Anexe na conversa com o Claude")});
 }
