@@ -41,7 +41,21 @@ const regMus=t=>REG_MUS[norm(t)]||[];
 let C=null;               // contexto do app
 let SEL=new Set(ALL);     // músculos selecionados
 let who=null,viewer=null,rowsCache=[];
-const PAL=["#e0522a","#0f8aa8","#7a5cc2","#1d9a63","#c79100","#d04a8a","#4a6fd1","#6d9a1d"];
+// cor por grupo muscular: o grupo define a família de cor e cada exercício pega um tom dela
+const GRP={peito:"peito",ombro_a:"ombro",ombro_l:"ombro",ombro_p:"ombro",trapezio:"costas",dorsais:"costas",lombar:"costas",
+ biceps:"bracos",triceps:"bracos",antebraco:"bracos",abdomen:"core",obliquos:"core",gluteos:"pernas",quadriceps:"pernas",posterior:"pernas",panturrilha:"pernas"};
+const GCOL={
+ peito:{n:"Peito",c:["#1d9a63","#4cc38a","#0f6b45","#8fd9b0"]},
+ ombro:{n:"Ombros",c:["#c79100","#e8b923","#9a6f00","#f2d46b"]},
+ costas:{n:"Costas",c:["#2a6fd1","#5b9bea","#1b4f9c","#9cc3f2"]},
+ bracos:{n:"Braços",c:["#7a5cc2","#a98be0","#5a3fa0","#cbb8ee"]},
+ core:{n:"Core",c:["#e0752a","#f0a05e","#b5560f","#f6c79b"]},
+ pernas:{n:"Pernas",c:["#cf3b5c","#e87a93","#a02542","#f2b0bf"]},
+ x:{n:"Outros",c:["#6b7a80","#97a4a9","#4a575c","#c2cbce"]}};
+const grpOf=m=>GRP[m]||"x";
+function paintSeries(series){const cnt={};series.forEach(s=>{const k=grpOf(s.g),i=cnt[k]=(cnt[k]==null?0:cnt[k]+1);s.c=GCOL[k].c[i%GCOL[k].c.length];s.k=k})}
+const keyHTML=()=>{const ks=[...new Set([...lastLoad,...lastTime].map(s=>grpOf(s.g)))];
+  return ks.length?`<div class="gkey" aria-label="Cores por grupo muscular">${ks.map(k=>`<span><i style="background:${GCOL[k].c[0]}"></i>${GCOL[k].n}</span>`).join("")}</div>`:""};
 const shortU=u=>String(u||"").replace("kg cada mão","kg/mão").replace("kg de ajuda","kg aj.").replace("cada lado","/lado");
 const fN=n=>String(Math.round(n*10)/10).replace(".",",");
 const isAll=()=>SEL.size===ALL.length;
@@ -148,19 +162,19 @@ function tableHTML(){
 // ---------- gráficos ----------
 function seriesLoad(){
   const rows=buildRows(who).filter(r=>r.v!=null&&!r.hotel&&r.ms.length&&match(r.ms));
-  const by={};for(const r of rows.slice().reverse())(by[r.n]=by[r.n]||[]).push({t:r.t,v:r.v,u:r.u});
-  return Object.entries(by).map(([n,p])=>({n,p,u:p[0].u})).sort((a,b)=>b.p.length-a.p.length);
+  const by={},gm={};for(const r of rows.slice().reverse()){(by[r.n]=by[r.n]||[]).push({t:r.t,v:r.v,u:r.u});gm[r.n]=r.ms[0]}
+  return Object.entries(by).map(([n,p])=>({n,p,u:p[0].u,g:gm[n]})).sort((a,b)=>b.p.length-a.p.length);
 }
 function seriesTime(){
   const out=[];
   for(const g of C.G.registros.filter(x=>x.user_id===who&&String(x.unidade||"").toLowerCase()==="s")){
     const ms=regMus(g.tipo);if(!ms.length||!match(ms))continue;
-    let s=out.find(x=>x.n===g.tipo);if(!s){s={n:g.tipo,p:[],u:"s"};out.push(s)}
+    let s=out.find(x=>x.n===g.tipo);if(!s){s={n:g.tipo,p:[],u:"s",g:ms[0]};out.push(s)}
     s.p.push({t:new Date(g.data+"T12:00:00").getTime(),v:+g.valor,u:"s"});
   }
   const rows=buildRows(who).filter(r=>r.tm&&r.r&&match(r.ms));
   for(const r of rows.slice().reverse()){const v=Math.max(...r.r.filter(x=>x!=null),0);if(!v)continue;
-    let s=out.find(x=>x.n===r.n);if(!s){s={n:r.n,p:[],u:"s"};out.push(s)}s.p.push({t:r.t,v,u:"s"})}
+    let s=out.find(x=>x.n===r.n);if(!s){s={n:r.n,p:[],u:"s",g:r.ms[0]};out.push(s)}s.p.push({t:r.t,v,u:"s"})}
   out.forEach(s=>s.p.sort((a,b)=>a.t-b.t));
   return out.sort((a,b)=>b.p.length-a.p.length);
 }
@@ -186,7 +200,7 @@ const defVis=(series,s)=>series.indexOf(s)<4&&(s.p.length>1||series.every(x=>x.p
 const isVis=(id,series,s)=>HIDE.has(id+s.n)?false:(defVis(series,s)||HIDE.has("+"+id+s.n));
 function chartBlock(id,title,series,unitLabel){
   if(!series.length)return"";
-  series.forEach((s,i)=>s.c=PAL[i%PAL.length]);
+  paintSeries(series);
   const vis=series.filter(s=>isVis(id,series,s));
   const shown=LEGALL?series:series.slice(0,8),extra=series.length-shown.length;
   return`<div class="card"><div class="row"><b>${title}</b><span class="meta">${unitLabel}</span></div>
@@ -218,8 +232,8 @@ function update(){
   const t=document.getElementById("plnTable");if(!t)return;
   t.innerHTML=tableHTML();
   lastLoad=seriesLoad();lastTime=seriesTime();
-  document.getElementById("plnCharts").innerHTML=
-    (chartBlock("carga","Evolução da carga",lastLoad,"kg por exercício")+chartBlock("tempo","Evolução do tempo",lastTime,"segundos"))||`<p class="ref">Sem dados de carga ou tempo para os músculos escolhidos. Conclua treinos para ver a evolução.</p>`;
+  const blocks=chartBlock("carga","Evolução da carga",lastLoad,"kg por exercício")+chartBlock("tempo","Evolução do tempo",lastTime,"segundos");
+  document.getElementById("plnCharts").innerHTML=blocks?keyHTML()+blocks:`<p class="ref">Sem dados de carga ou tempo para os músculos escolhidos. Conclua treinos para ver a evolução.</p>`;
   document.querySelectorAll(".mchip").forEach(b=>b.setAttribute("aria-pressed",SEL.has(b.dataset.mus)&&!isAll()));
   const cap=document.getElementById("plnCap");
   if(cap)cap.textContent=isAll()?"Todos os músculos selecionados":MUS.filter(m=>SEL.has(m[0])).map(m=>m[1]).join(", ");
