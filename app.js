@@ -469,6 +469,38 @@ const vdb=()=>new Promise((ok,bad)=>{const r=indexedDB.open("blfit-videos",1);r.
 const vreq=(mode,fn)=>vdb().then(d=>new Promise((ok,bad)=>{const t=d.transaction("v",mode),r=fn(t.objectStore("v"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>bad(t.error);t.onabort=()=>bad(t.error)}));
 const vidPut=o=>vreq("readwrite",s=>s.add(o));
 const vidDel=id=>vreq("readwrite",s=>s.delete(id));
+const vidSet=o=>vreq("readwrite",s=>s.put(o));
+// Análise por IA: tira 8 quadros do vídeo no próprio celular e manda para a função do Supabase (a chave da API fica lá)
+async function frames8(file,n=8){
+  const url=URL.createObjectURL(file),v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+  try{
+    await new Promise((ok,bad)=>{v.onloadedmetadata=ok;v.onerror=()=>bad(new Error("não consegui ler o vídeo"))});
+    const dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error("vídeo sem duração");
+    const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*sc),H=Math.round(v.videoHeight*sc);
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d"),frames=[],tempos=[];
+    for(let i=0;i<n;i++){const t=Math.min(dur-.05,dur*(.04+.92*i/(n-1)));
+      await new Promise(ok=>{const to=setTimeout(ok,4000);v.onseeked=()=>{clearTimeout(to);ok()};v.currentTime=Math.max(0,t)});
+      cx.drawImage(v,0,0,W,H);frames.push(cv.toDataURL("image/jpeg",.72).split(",")[1]);tempos.push(Math.round(t*10)/10)}
+    return{frames,tempos}
+  }finally{URL.revokeObjectURL(url)}
+}
+const anaHTML=a=>`<div class="rel"><b>Análise do Claude · ${esc(new Date(a.t).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}))}</b><p class="anat">${esc(a.txt)}</p></div>`;
+async function analisarVideo(v,btn,box){
+  btn.disabled=true;const rot=btn.textContent;
+  try{
+    btn.textContent="Pegando quadros…";
+    const f=await frames8(v.file);
+    btn.textContent="Analisando… (até 30 s)";
+    const {data,error}=await sb.functions.invoke("analisar-video",{body:{exercicio:v.n,prescricao:v.presc||"",carga:v.carga||"",nota:v.note||"",frames:f.frames,tempos:f.tempos}});
+    if(error){let m="";try{const j=await error.context.json();m=j.msg||""}catch(_){}
+      throw new Error(m||(error.context&&error.context.status===404?"A análise ainda não foi ativada no servidor.":"Não consegui falar com o servidor."))}
+    if(!data||!data.texto)throw new Error("A análise voltou vazia. Tente de novo.");
+    v.analise={t:Date.now(),txt:data.texto};try{await vidSet(v)}catch(_){}
+    box.innerHTML=anaHTML(v.analise)+(data.restantes!=null?`<p class="meta">Restam ${data.restantes} análise(s) hoje.</p>`:"");
+    btn.textContent="🔍 Analisar de novo"
+  }catch(err){toast(err&&err.message||"Erro na análise");btn.textContent=rot}
+  btn.disabled=false;
+}
 const vidAll=()=>vreq("readonly",s=>s.getAll());
 let vurls=[];
 async function openVids(e){
@@ -478,12 +510,14 @@ async function openVids(e){
 ${list.length?list.map(v=>{const u=URL.createObjectURL(v.file);vurls.push(u);
  return`<div class="vid" data-vid="${v.id}"><video src="${u}" controls playsinline preload="metadata" style="width:100%;max-height:34vh;border-radius:14px;background:#000"></video>
 <p class="meta">${esc(new Date(v.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${esc(v.nome||"")} · ${esc(v.presc||"")}${v.carga?" · "+esc(v.carga):""}${v.note?`<br>${esc(v.note)}`:""}</p>
-<div class="acts"><button data-vsend="${v.id}">Enviar ao Claude</button><button class="warn" data-vdel="${v.id}">Apagar</button></div></div>`}).join(""):`<p class="empty">Nenhum vídeo salvo para este exercício ainda.</p>`}
+<div class="ana" id="ana${v.id}">${v.analise?anaHTML(v.analise):""}</div>
+<div class="acts"><button data-vana="${v.id}">${v.analise?"🔍 Analisar de novo":"🔍 Analisar"}</button><button data-vsend="${v.id}">Enviar ao Claude</button><button class="warn" data-vdel="${v.id}">Apagar</button></div></div>`}).join(""):`<p class="empty">Nenhum vídeo salvo para este exercício ainda.</p>`}
 <button class="big" data-vnew style="margin-top:10px">🎥 Gravar novo</button><button class="big ghost" data-close style="margin-top:0">Fechar</button>`;
   $("sheet").classList.add("show");
   $("panel").querySelector("[data-vnew]").onclick=()=>{$("sheet").classList.remove("show");pickVideo(e)};
   $("panel").querySelectorAll("[data-vdel]").forEach(b=>b.onclick=async()=>{if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Toque de novo";return}
     await vidDel(+b.dataset.vdel);openVids(e)});
+  $("panel").querySelectorAll("[data-vana]").forEach(b=>b.onclick=()=>{const v=list.find(x=>x.id===+b.dataset.vana);if(v)analisarVideo(v,b,$("ana"+v.id))});
   $("panel").querySelectorAll("[data-vsend]").forEach(b=>b.onclick=async()=>{const v=list.find(x=>x.id===+b.dataset.vsend);if(!v)return;
     const text=`Analise minha execução no vídeo.\nExercício: ${v.n} · ${v.presc||""}${v.carga?" · "+v.carga:""}${v.note?"\nDúvida: "+v.note:""}`,t0=Date.now();
     if(navigator.canShare&&navigator.canShare({files:[v.file]})){try{return await navigator.share({files:[v.file],text})}catch(err){if(err&&err.name==="AbortError"&&Date.now()-t0>900)return}}
