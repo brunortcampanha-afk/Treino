@@ -625,7 +625,7 @@ async function boot(session){
   $("app").innerHTML=`<p class="empty">Carregando…</p>`;
   try{await loadAll();if(myMember()&&G.profiles[me.id])await ensureMyPlan()}
   catch(e){$("app").innerHTML=`<div class="login"><h1>Ops</h1><p>Não consegui carregar os dados. Verifique a internet e tente de novo.</p><p class="ref">${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>`;return}
-  fixHistQuarta();fixHistLucca();V.who=me.id;render();
+  fixHistQuarta();fixHistTerca();fixHistLucca();V.who=me.id;render();
 }
 // Treino de quarta 02/12 feito antes do app novo: entra uma vez no histórico do Bruno
 function fixHistQuarta(){
@@ -638,6 +638,21 @@ function fixHistQuarta(){
     S.hist.sort((a,b)=>b.t-a.t);
   }
   S.fix0212=true;saveState();
+}
+// Treino "Hotel A" de terça 08/12 feito e não registrado no app: entra uma vez no histórico do Bruno (cargas = as do plano)
+function fixHistTerca(){
+  const mm=myMember();if(!mm||mm.modelo!=="bruno"||S.fix0812)return;
+  const d0=new Date("2026-12-08T00:00:00-03:00").getTime(),d1=d0+864e5;
+  if(!(S.hist||[]).some(h=>h.dia==="hotel-ter"&&h.t>=d0&&h.t<d1)){
+    const t=new Date("2026-12-08T18:00:00-03:00").getTime();
+    const X=(n,s,v,u,tm)=>({n,v:v==null?null:v,u:u||null,s,m:s+"×",r:null,tm:tm?1:0});
+    const ex=[X("Aquecimento",1),X("Supino reto com halteres",4,20,"kg cada mão"),X("Remada unilateral com halter",4,17,"kg"),X("Desenvolvimento com halteres sentado",3,12,"kg cada mão"),X("Puxada frontal aberta",3,55,"kg"),X("Rosca martelo",3,11,"kg cada mão"),X("Tríceps francês com halter",3,12,"kg"),X("Prancha",3,null,null,true),X("Cardio: caminhada inclinada",1)];
+    S.hist=S.hist||[];
+    S.hist.push({t,dia:"hotel-ter",nome:"Hotel A — Superior + core",semana:S.semana||1,hotel:true,feitos:ex.length,total:ex.length,min:0,
+      itens:ex.filter(x=>x.v!=null).map(x=>({n:x.n,v:x.v,u:x.u})),ex,relatos:[]});
+    S.hist.sort((a,b)=>b.t-a.t);
+  }
+  S.fix0812=true;saveState();
 }
 // Importa a planilha de dezembro do Lucca (uma vez) para o histórico dele
 function fixHistLucca(){
