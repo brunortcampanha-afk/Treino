@@ -64,6 +64,67 @@ function buildRows(id){
 const dateTxt=t=>new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
 const dateLong=t=>new Date(t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
 
+// ---------- fadiga muscular ----------
+// Cada série concluída soma "carga" no músculo (principal = 1, secundário = 0,5). A carga some linearmente
+// em ~72 h (músculos grandes) ou ~48 h (menores). Quanto mais séries no mesmo dia, mais alta a fadiga. É uma estimativa.
+const WIN={peito:72,dorsais:72,quadriceps:72,posterior:72,gluteos:72,lombar:72,trapezio:60};
+const winOf=m=>(WIN[m]||48)*36e5;
+const FAD_MAX=8;           // carga que já pinta de vermelho
+const WK_MAX=12;           // séries/semana que pintam o azul mais forte
+let MODE="sel";            // "sel" | "fad" | "sem"
+const lerpHex=(stops,x)=>{x=Math.max(0,Math.min(1,x));const n=stops.length-1,i=Math.min(n-1,Math.floor(x*n)),f=x*n-i;
+  const a=stops[i],b=stops[i+1],h=v=>[1,3,5].map(k=>parseInt(v.slice(k,k+2),16));
+  const A=h(a),B=h(b);return"#"+A.map((v,k)=>Math.round(v+(B[k]-v)*f).toString(16).padStart(2,"0")).join("")};
+const FAD_STOPS=["#3f9b8a","#e3c34a","#e8832e","#cf3b3b"];
+const WK_STOPS=["#8fb8e0","#3f86c9","#1b4f9c"];
+function muscleStats(id){
+  const now=Date.now(),doses={};
+  for(const r of buildRows(id)){
+    if(!r.ms.length)continue;
+    const rep=r.r?r.r.filter(x=>x!=null).length:0;
+    const sets=r.s!=null?Math.max(r.s,rep):(rep||3);        // treinos antigos sem número de séries: 3
+    if(!sets)continue;
+    r.ms.forEach((m,i)=>(doses[m]=doses[m]||[]).push({t:r.t,w:sets*(i?.5:1)}));
+  }
+  const level=(m,t)=>doses[m].reduce((a,d)=>t<d.t?a:a+d.w*Math.max(0,1-(t-d.t)/winOf(m)),0);
+  const out={};
+  for(const m of ALL){
+    const d=doses[m];
+    if(!d){out[m]={none:true,L:0,f:0,w7:0,last:null,rec:0};continue}
+    const L=level(m,now);let rec=0;while(rec<120&&level(m,now+rec*36e5)>=1)rec++;
+    out[m]={none:false,L,f:Math.min(1,L/FAD_MAX),w7:d.filter(x=>x.t>=now-7*864e5).reduce((a,x)=>a+x.w,0),last:Math.max(...d.map(x=>x.t)),rec};
+  }
+  return out;
+}
+const fadLabel=s=>s.none?"Sem registro":s.L<1?"Descansado":s.f<.35?"Fadiga leve":s.f<.65?"Fadiga moderada":"Fadiga alta";
+const agoTxt=t=>{if(t==null)return"nunca";const d=Math.floor((Date.now()-t)/864e5);return d<=0?"hoje":d===1?"ontem":"há "+d+" dias"};
+// cor de cada músculo no modo atual (null = cinza, sem registro)
+function colorOf(s){
+  if(MODE==="fad")return s.none?null:lerpHex(FAD_STOPS,s.f);
+  return s.w7<=0?null:lerpHex(WK_STOPS,s.w7/WK_MAX);
+}
+const GRAY="#9aa8ae";
+function fadHTML(st){
+  if(MODE==="sel")return"";
+  const ids=ALL.slice().sort((a,b)=>MODE==="fad"?st[b].L-st[a].L:st[a].w7-st[b].w7);
+  const rows=ids.map(m=>{const s=st[m],c=colorOf(s)||GRAY;
+    const txt=MODE==="fad"
+      ?`${fadLabel(s)} · ${s.none?"nenhum treino":s.rec>0?"pronto em ~"+(s.rec<48?s.rec+" h":Math.round(s.rec/24)+" d")+" · último "+agoTxt(s.last):"último "+agoTxt(s.last)}`
+      :`${fN(s.w7)} séries · último ${agoTxt(s.last)}`;
+    return`<button class="frow" data-mus="${m}" aria-label="${C.esc(MNAME[m])}: ${C.esc(txt)}"><i style="background:${c}"></i><b>${C.esc(MNAME[m])}</b><span>${C.esc(txt)}</span></button>`}).join("");
+  const low=ALL.filter(m=>st[m].w7<4).sort((a,b)=>st[a].w7-st[b].w7).map(m=>MNAME[m]);
+  const head=MODE==="fad"
+    ?`<p class="ref" style="margin:8px 4px 6px">Fadiga estimada agora, pelas séries dos últimos treinos. Mais exercícios no mesmo dia = mais fadiga; ela cai com o descanso.</p>`
+    :`<p class="ref" style="margin:8px 4px 6px">Séries nos últimos 7 dias (secundário conta metade). ${low.length?"<b>Pouco trabalhados:</b> "+C.esc(low.join(", "))+".":"Todos os músculos com volume em dia."}</p>`;
+  return head+`<div class="frows">${rows}</div>`;
+}
+function legendHTML(){
+  if(MODE==="sel")return"";
+  const g=(MODE==="fad"?FAD_STOPS:["#9aa8ae",...WK_STOPS]).join(",");
+  const [a,b]=MODE==="fad"?["Descansado","Fadiga alta"]:["0 séries","≥ "+WK_MAX+" séries"];
+  return`<div class="lgbar" style="background:linear-gradient(90deg,${g})"></div><div class="lgtx"><span>${a}</span><span>${b}</span></div>`;
+}
+
 // ---------- tabela ----------
 function tableHTML(){
   const rows=buildRows(who).filter(r=>match(r.ms));
@@ -163,8 +224,16 @@ function update(){
   const cap=document.getElementById("plnCap");
   if(cap)cap.textContent=isAll()?"Todos os músculos selecionados":MUS.filter(m=>SEL.has(m[0])).map(m=>m[1]).join(", ");
   const al=document.getElementById("plnAll");if(al)al.setAttribute("aria-pressed",isAll());
-  if(viewer)viewer.paint(SEL);
+  paintView();
   drawCharts();
+}
+function paintView(){
+  const st=muscleStats(who),cm={};
+  if(MODE!=="sel")for(const m of ALL)cm[m]=colorOf(st[m]);
+  const fl=document.getElementById("plnFad");if(fl)fl.innerHTML=fadHTML(st);
+  const lg=document.getElementById("plnLeg");if(lg)lg.innerHTML=legendHTML();
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===MODE));
+  if(viewer)viewer.paint(SEL,MODE==="sel"?null:cm);
 }
 function render(ctx){
   C=ctx;if(who!==C.V.who)HIDE.clear();who=C.V.who||C.me.id;
@@ -175,8 +244,10 @@ function render(ctx){
 <h2>Histórico de treinos</h2><div id="plnTable"></div>
 <h2>Músculos</h2>
 <div class="card" style="padding:8px">
+ <div class="b3btns b3mode" role="group" aria-label="O que o corpo mostra"><button class="btn" data-mode="sel">Seleção</button><button class="btn" data-mode="fad">Fadiga</button><button class="btn" data-mode="sem">7 dias</button></div>
  <div id="body3d" class="body3d" role="img" aria-label="Corpo humano em 3D. Arraste para girar, toque em um músculo para escolher."><p class="ref" id="b3msg">Carregando corpo 3D…</p></div>
  <div class="row b3bar"><div class="b3btns"><button class="btn" data-view="0">Frente</button><button class="btn" data-view="3.14159">Costas</button><button class="btn" id="plnAll" aria-pressed="true">Todos</button></div><span class="meta" id="plnCap"></span></div>
+ <div id="plnLeg"></div><div id="plnFad"></div>
  <p class="ref" style="margin:6px 4px 0">Arraste para girar. Toque num músculo para ver só ele; toque em outros para somar.</p>
  <div class="chips" id="plnChips">${chipsHTML()}</div>
 </div>
@@ -187,6 +258,7 @@ function render(ctx){
 }
 document.addEventListener("click",ev=>{
   if(!C||C.V.tab!=="planilha")return;
+  const md=ev.target.closest("[data-mode]");if(md){MODE=md.dataset.mode;update();return}
   const m=ev.target.closest("[data-mus]");if(m){selectMuscle(m.dataset.mus);return}
   if(ev.target.closest("#plnAll")){SEL=new Set(ALL);update();return}
   const v=ev.target.closest("[data-view]");if(v&&viewer){viewer.turnTo(+v.dataset.view);return}
@@ -210,7 +282,7 @@ async function init3D(){
     if(document.getElementById("body3d")!==box)return;           // saiu da aba enquanto carregava
     viewer=makeViewer(box);
     const msg=document.getElementById("b3msg");if(msg)msg.remove();
-    viewer.paint(SEL);
+    paintView();
   }catch(e){
     const msg=document.getElementById("b3msg");if(msg)msg.textContent="Não deu para mostrar o corpo 3D neste aparelho. Use os botões de músculo abaixo.";
   }
@@ -231,6 +303,8 @@ function makeViewer(box){
   const pivot=new T.Group();scene.add(pivot);
   const mats={sel:new T.MeshStandardMaterial({color:colSel,roughness:.55,metalness:.05}),off:new T.MeshStandardMaterial({color:colOff,roughness:.7}),base:new T.MeshStandardMaterial({color:colBase,roughness:.8})};
   const mus=[];                       // malhas selecionáveis
+  const fm={};                        // material por músculo nos modos de fadiga / 7 dias
+  const fmat=m=>fm[m]||(fm[m]=new T.MeshStandardMaterial({color:colOff,roughness:.55,metalness:.05}));
   const geo=new T.SphereGeometry(1,28,18);
   const ell=(m,x,y,z,rx,ry,rz,rot=0,rotY=0)=>{
     for(const s of (x===0?[1]:[1,-1])){
@@ -301,9 +375,14 @@ function makeViewer(box){
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("wheel",e=>{e.preventDefault();state.dist=Math.min(6,Math.max(2,state.dist+e.deltaY*.003));place()},{passive:false});
   return{
-    paint(sel){const all=sel.size===ALL.length;for(const m of mus)m.material=(all||sel.has(m.userData.m))?mats.sel:mats.off},
+    paint(sel,cm){const all=sel.size===ALL.length;
+      for(const m of mus){const id=m.userData.m;
+        if(!cm){m.material=(all||sel.has(id))?mats.sel:mats.off;continue}
+        const mt=fmat(id),c=cm[id]?new T.Color(cm[id]):colOff.clone();
+        if(!all&&!sel.has(id))c.lerp(colOff,.7);        // fora da seleção: esmaecido
+        mt.color.copy(c);m.material=mt}},
     turnTo(a){state.auto=false;const base=Math.round((state.ry-a)/(2*Math.PI))*2*Math.PI;state.tgt=a+base;state.rx=.08},
-    dispose(){alive=false;cancelAnimationFrame(raf);ro.disconnect();geo.dispose();Object.values(mats).forEach(m=>m.dispose());
+    dispose(){alive=false;cancelAnimationFrame(raf);ro.disconnect();geo.dispose();Object.values(mats).forEach(m=>m.dispose());Object.values(fm).forEach(m=>m.dispose());
       pivot.traverse(o=>{if(o.geometry&&o.geometry!==geo)o.geometry.dispose()});R.dispose();R.domElement.remove()}
   };
 }
