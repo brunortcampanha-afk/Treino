@@ -625,7 +625,7 @@ async function boot(session){
   $("app").innerHTML=`<p class="empty">Carregando…</p>`;
   try{await loadAll();if(myMember()&&G.profiles[me.id])await ensureMyPlan()}
   catch(e){$("app").innerHTML=`<div class="login"><h1>Ops</h1><p>Não consegui carregar os dados. Verifique a internet e tente de novo.</p><p class="ref">${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>`;return}
-  fixHistQuarta();fixHistTerca();fixHistLucca();V.who=me.id;render();
+  fixHistQuarta();fixHistTerca();fixHistLucca();fixHistLuccaTer();V.who=me.id;render();
 }
 // Treino de quarta 02/12 feito antes do app novo: entra uma vez no histórico do Bruno
 function fixHistQuarta(){
@@ -664,6 +664,20 @@ function fixHistLucca(){
       itens:e.ex.filter(x=>x.v!=null).map(x=>({n:x.n,v:x.v,u:x.u})),ex:e.ex,relatos:[]});
   }
   S.hist.sort((a,b)=>b.t-a.t);S.impDez26=true;saveState();
+}
+// Treino C de terça 08/12 do Lucca, feito e não registrado: entra uma vez no histórico dele (cargas = as do plano)
+function fixHistLuccaTer(){
+  const mm=myMember();if(!mm||tplKey(mm)!=="lucca"||S.fix0812l)return;
+  const d0=new Date("2026-12-08T00:00:00-03:00").getTime(),d1=d0+864e5;
+  if(!(S.hist||[]).some(h=>h.dia==="ter"&&h.t>=d0&&h.t<d1)){
+    const X=(n,s,v,u,m)=>({n,v:v==null?null:v,u:u||null,s,m:s+"×"+m,r:null,tm:0});
+    const ex=[X("Aquecimento",1,null,null,"5 min"),X("Supino reto",4,25,"kg","6–8"),X("Paralela assistida",3,25,"kg de ajuda","8–12"),X("Supino inclinado com halteres",3,22,"kg cada mão","8–10"),X("Desenvolvimento com halteres",3,16,"kg cada mão","8–10"),X("Elevação lateral",4,9,"kg cada mão","12–15"),X("Tríceps testa",3,35,"kg","8–10"),X("Tríceps corda",3,40,"kg","10–12"),X("Flexão",2,null,null,"até perto da falha")];
+    S.hist=S.hist||[];
+    S.hist.push({t:new Date("2026-12-08T19:00:00-03:00").getTime(),dia:"ter",nome:"Treino C — Peito, ombro e tríceps",semana:S.semana||2,feitos:ex.length,total:ex.length,min:0,
+      itens:ex.filter(x=>x.v!=null).map(x=>({n:x.n,v:x.v,u:x.u})),ex,relatos:[]});
+    S.hist.sort((a,b)=>b.t-a.t);
+  }
+  S.fix0812l=true;saveState();
 }
 let booted,started=false;
 sb.auth.onAuthStateChange((ev,session)=>{const id=session?session.user.id:null;if(ev==="PASSWORD_RECOVERY"){recovering=true;me=session&&session.user;booted=id;started=true;setTimeout(()=>boot(session),0);return}if(started&&id===booted)return;started=true;booted=id;setTimeout(()=>boot(session),0)});
