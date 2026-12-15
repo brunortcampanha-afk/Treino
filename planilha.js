@@ -66,7 +66,7 @@ function buildRows(id){
   const st=C.stateOf(id),rows=[];
   for(const h of (st.hist||[])){
     const items=h.ex||(h.itens||[]).map(i=>({n:i.n,v:i.v,u:i.u,s:null,r:null,m:null}));
-    for(const it of items)rows.push({t:h.t,treino:h.nome||h.dia,sem:h.semana,hotel:!!h.hotel,n:it.n,v:it.v==null?null:+it.v,cs:it.cs||null,u:it.u||"",s:it.s,r:it.r||null,m:it.m||null,tm:!!it.tm,ms:musOf(it.n)});
+    for(const it of items)rows.push({t:h.t,treino:h.nome||h.dia,sem:h.semana,hotel:!!h.hotel,n:it.n,v:it.v==null?null:+it.v,cs:it.cs||null,aq:it.aq||null,u:it.u||"",s:it.s,r:it.r||null,m:it.m||null,tm:!!it.tm,ms:musOf(it.n)});
   }
   rows.sort((a,b)=>a.t-b.t);
   const last={};                         // delta e recorde, em ordem cronológica
@@ -152,7 +152,7 @@ function tableHTML(){
     const carga=r.v==null?"—":`${r.cs?r.cs.map(fN).join(" / "):fN(r.v)} <small>${C.esc(shortU(r.u))}</small>`;
     const dl=r.d?`<small class="${r.d>0?"up":"dn"}">${r.d>0?"▲ +":"▼ "}${fN(r.d)}</small>`:"";
     const reps=r.r&&r.r.some(x=>x!=null)?r.r.map(x=>x==null?"–":x).join(" / ")+(r.tm?" s":""):(r.m?`<small>meta ${C.esc(r.m)}</small>`:"—");
-    out+=`<tr><td class="pe">${C.esc(r.n)}${r.pr?` <span class="pr" title="Recorde de carga">🏆</span>`:""}</td><td class="pn">${carga}${dl?"<br>"+dl:""}</td><td class="pn">${reps}</td></tr>`;
+    out+=`<tr><td class="pe">${C.esc(r.n)}${r.pr?` <span class="pr" title="Recorde de carga">🏆</span>`:""}</td><td class="pn">${carga}${dl?"<br>"+dl:""}${r.aq&&r.aq.length?`<br><small class="aqt">aquec. ${r.aq.map(w=>(w.c==null?"–":fN(w.c))+"×"+(w.r==null?"–":w.r)).join(" · ")}</small>`:""}</td><td class="pn">${reps}</td></tr>`;
     shown++;
   }
   const more=rows.length>shown?`<button class="btn" id="plnmore" style="width:100%;margin-top:8px">Ver mais (${rows.length-shown})</button>`:"";

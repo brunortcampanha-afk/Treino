@@ -285,6 +285,7 @@ ${ro?"":`<button class="chk" data-act="all" aria-label="Marcar ${esc(e.n)} como 
 ${e.u?(ro?`<p class="ro">Carga: <b>${c==null?"—":fmtNum(c)}</b> ${esc(e.u)}</p>`:`<div class="load"><button data-act="minus" aria-label="Diminuir carga">−</button><label><input type="number" inputmode="decimal" step="0.5" min="0" value="${c==null?"":esc(c)}" placeholder="testar" aria-label="Carga de ${esc(e.n)}"><span>${esc(e.u)}</span></label><button data-act="plus" aria-label="Aumentar carga">+</button></div>`):""}
 ${e.s>1&&!ro?`<div class="sets">${n<e.s?`<button class="go" data-act="start">▶ ${workSecs(e)?"Iniciar":"Cronômetro"}</button>`:""}${Array.from({length:e.s},(_,k)=>`<button class="set${k<n?" on":""}" data-act="set" data-k="${k}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}</div>`:""}
 ${e.s>1&&!ro?repsRow(e,d):""}
+${e.u&&!ro?aqRow(e,d):""}
 ${ro?"":`<div class="acts"><button data-act="video">🎥 Gravar execução</button><button data-act="vids">🎞 Meus vídeos</button><button data-act="relato">💬 Como foi</button></div>`}
 ${lastRelatoHTML(e,st)}
 ${e.ajustes&&!ro?`<div class="mine" hidden><b>Seus ajustes · ${esc(e.ajustes.data)}</b><ul>${e.ajustes.itens.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
@@ -300,12 +301,25 @@ ${e.ajustes&&!ro?`<button class="swap fix" data-act="fix">⚠ Corrigir</button>`
 }
 function repsRow(e,d){
   const tm=workSecs(e)>0,saved=((sess(S,d.key).reps||{})[e.id])||[],m=String(e.r).match(/\d+/),ph=m?m[0]:"";
-  return`<div class="reps" aria-label="${tm?"Segundos":"Repetições"} por série"><span>${tm?"Segundos":"Reps"}</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="numeric" min="0" data-rep="${k}" placeholder="${esc(ph)}" value="${saved[k]==null?"":esc(saved[k])}" aria-label="${tm?"Segundos":"Repetições"} da série ${k+1}">`).join("")}</div>`;
+  const cs=((sess(S,d.key).cs||{})[e.id])||[],c=carga(e,S);
+  const loads=e.u?`<div class="reps" aria-label="Carga por série"><span>Carga</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="decimal" step="0.5" min="0" data-cs="${k}" placeholder="${c==null?"":esc(c)}" value="${cs[k]==null?"":esc(cs[k])}" aria-label="Carga da série ${k+1}">`).join("")}</div>`:"";
+  return loads+`<div class="reps" aria-label="${tm?"Segundos":"Repetições"} por série"><span>${tm?"Segundos":"Reps"}</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="numeric" min="0" data-rep="${k}" placeholder="${esc(ph)}" value="${saved[k]==null?"":esc(saved[k])}" aria-label="${tm?"Segundos":"Repetições"} da série ${k+1}">`).join("")}</div>`;
+}
+// Séries de aquecimento: ficam à parte, não contam como série de trabalho
+function aqRow(e,d){
+  const a=((sess(S,d.key).aq||{})[e.id])||[];
+  return`<div class="aq" data-aq>${a.map((w,i)=>`<div class="aqs"><span>Aquec. ${i+1}</span><input type="number" inputmode="decimal" step="0.5" min="0" data-aqc="${i}" placeholder="carga" value="${w.c==null?"":esc(w.c)}" aria-label="Carga do aquecimento ${i+1}"><input type="number" inputmode="numeric" min="0" data-aqr="${i}" placeholder="reps" value="${w.r==null?"":esc(w.r)}" aria-label="Repetições do aquecimento ${i+1}"><button data-act="aqdel" data-i="${i}" aria-label="Remover aquecimento ${i+1}">✕</button></div>`).join("")}<button class="aqadd" data-act="aqadd">+ Aquecimento</button></div>`;
 }
 function logItems(d,s,ex){
   return ex.map(e=>{const n=doneN(S,d.key,e),raw=((s.reps||{})[e.id])||[],r=Array.from({length:e.s},(_,k)=>raw[k]===""||raw[k]==null||isNaN(+raw[k])?null:+raw[k]);
-    if(!n&&!r.some(x=>x!=null))return null;
-    return{n:e.n,v:e.u&&carga(e,S)!=null?carga(e,S):null,u:e.u||null,s:n,m:e.s+"×"+e.r,r:r.some(x=>x!=null)?r:null,tm:workSecs(e)>0?1:0}}).filter(Boolean);
+    const aq=(((s.aq||{})[e.id])||[]).filter(w=>w&&(w.c!=null||w.r!=null)).map(w=>({c:w.c==null?null:w.c,r:w.r==null?null:w.r}));
+    if(!n&&!r.some(x=>x!=null)&&!aq.length)return null;
+    const base=e.u?carga(e,S):null,rc=((s.cs||{})[e.id])||[];
+    const cs=e.u?Array.from({length:e.s},(_,k)=>rc[k]!=null&&!isNaN(+rc[k])?+rc[k]:base):null;
+    const diff=cs&&cs.some(x=>x!=null)&&cs.some(x=>x!==cs[0]);
+    const v=cs&&cs.some(x=>x!=null)?Math.max(...cs.filter(x=>x!=null)):null;
+    const it={n:e.n,v,u:e.u||null,s:n,m:e.s+"×"+e.r,r:r.some(x=>x!=null)?r:null,tm:workSecs(e)>0?1:0};
+    if(diff)it.cs=cs;if(aq.length)it.aq=aq;return it}).filter(Boolean);
 }
 function bindDays(){document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{V.day=b.dataset.day;stopTimer();render();scrollTo(0,0)})}
 function curDay(){return dayOf(planOf(me.id),V.day)}
@@ -330,18 +344,27 @@ document.addEventListener("click",ev=>{
   if(a==="vids")return openVids(e);
   if(a==="relato")return openRelato(e);
   if(a==="fix"){const m=card.querySelector(".mine");m.hidden=!m.hidden;b.classList.toggle("on",!m.hidden);return}
+  if(a==="aqadd"||a==="aqdel"){const ss=sess(S,V.day);ss.aq=ss.aq||{};const arr=ss.aq[e.id]=ss.aq[e.id]||[];
+    if(a==="aqadd"){arr.push({c:null,r:null})}else arr.splice(+b.dataset.i,1);
+    saveState();const box=card.querySelector("[data-aq]");box.outerHTML=aqRow(e,curDay());return}
   if(a==="start")return startWork(e);
   if(a==="all"){setDone(e,n>=e.s?0:e.s);if(n<e.s)stopTimer();return}
   if(a==="set"){const k=+b.dataset.k,nn=k<n?k:k+1;setDone(e,nn);if(nn>n&&nn<e.s&&e.d)startRest(e);else if(nn>=e.s)stopTimer();return}
   if(a==="plus"||a==="minus"){const inp=card.querySelector("input"),step=String(e.u).includes("mão")?1:2.5;let v=parseFloat(inp.value);if(isNaN(v))v=0;
-    v=Math.max(0,Math.round((v+(a==="plus"?step:-step))*10)/10);inp.value=v;S.cargas[e.ck]=v;saveState()}
+    v=Math.max(0,Math.round((v+(a==="plus"?step:-step))*10)/10);inp.value=v;S.cargas[e.ck]=v;saveState();card.querySelectorAll("[data-cs]").forEach(i=>i.placeholder=v)}
 });
 document.addEventListener("change",ev=>{
   if(V.tab!=="treino"||V.who!==me.id)return;const inp=ev.target;
+  if(inp.tagName==="INPUT"&&(inp.dataset.cs!=null||inp.dataset.aqc!=null||inp.dataset.aqr!=null)){
+    const card=inp.closest(".ex"),id=card.dataset.id,ss=sess(S,V.day),num=x=>{const v=parseFloat(String(x).replace(",","."));return isNaN(v)?null:Math.max(0,v)};
+    if(inp.dataset.cs!=null){ss.cs=ss.cs||{};const a=ss.cs[id]=ss.cs[id]||[];a[+inp.dataset.cs]=inp.value===""?null:num(inp.value)}
+    else{ss.aq=ss.aq||{};const w=((ss.aq[id]=ss.aq[id]||[])[+(inp.dataset.aqc??inp.dataset.aqr)])||{c:null,r:null};
+      if(inp.dataset.aqc!=null)w.c=inp.value===""?null:num(inp.value);else w.r=inp.value===""?null:Math.round(num(inp.value)||0);ss.aq[id][+(inp.dataset.aqc??inp.dataset.aqr)]=w}
+    saveState();return}
   if(inp.tagName==="INPUT"&&inp.dataset.rep!=null){const card=inp.closest(".ex"),s=sess(S,V.day);s.reps=s.reps||{};const a=s.reps[card.dataset.id]=s.reps[card.dataset.id]||[];
     a[+inp.dataset.rep]=inp.value===""?null:Math.max(0,parseInt(inp.value)||0);saveState();return}if(inp.tagName!=="INPUT"||!inp.closest(".load"))return;
   const e=act(curDay().ex.find(x=>x.id===inp.closest(".ex").dataset.id),S),v=parseFloat(String(inp.value).replace(",","."));
-  S.cargas[e.ck]=isNaN(v)?null:v;saveState();
+  S.cargas[e.ck]=isNaN(v)?null:v;saveState();inp.closest(".ex").querySelectorAll("[data-cs]").forEach(i=>i.placeholder=isNaN(v)?"":v);
 });
 function openSwap(e0){
   const cur=(S.troca||{})[e0.id]||0,opts=[{n:e0.n,c:e0.c,u:e0.u,lab:"Original"},...e0.alts.map(a=>({...a,lab:"Substituto"}))];
