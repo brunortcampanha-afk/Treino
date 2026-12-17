@@ -201,3 +201,4 @@ details ul{margin:0;padding-left:18px;font-size:12.7px}details li{margin:2px 0}
 .aqs button{width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:15px}
 .aqadd{align-self:flex-start;border:1px dashed var(--line);background:none;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute)}
 .aqt{color:var(--mute)}
+.vitem{margin-bottom:16px}

@@ -538,7 +538,7 @@ async function openVids(e){
   let list=[];try{list=((await vidAll())||[]).filter(v=>v.u===me.id&&v.n===e.n).sort((a,b)=>b.t-a.t)}catch(err){}
   $("panel").innerHTML=`<h2>Vídeos: ${esc(e.n)}</h2><p class="meta">Ficam salvos neste celular. Se limpar os dados do navegador ou trocar de aparelho, eles somem.</p>
 ${list.length?list.map(v=>{const u=URL.createObjectURL(v.file);vurls.push(u);
- return`<div class="vid" data-vid="${v.id}"><video src="${u}" controls playsinline preload="metadata" style="width:100%;max-height:34vh;border-radius:14px;background:#000"></video>
+ return`<div class="vitem" data-vid="${v.id}"><video src="${u}" controls playsinline preload="metadata" style="width:100%;max-height:34vh;border-radius:14px;background:#000"></video>
 <p class="meta">${esc(new Date(v.t).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${esc(v.nome||"")} · ${esc(v.presc||"")}${v.carga?" · "+esc(v.carga):""}${v.note?`<br>${esc(v.note)}`:""}</p>
 <div class="ana" id="ana${v.id}">${v.analise?anaHTML(v.analise):""}</div>
 <div class="acts">${ANALISE_IA?`<button data-vana="${v.id}">${v.analise?"🔍 Analisar de novo":"🔍 Analisar"}</button>`:""}<button data-vsend="${v.id}">Enviar ao Claude</button><button class="warn" data-vdel="${v.id}">Apagar</button></div></div>`}).join(""):`<p class="empty">Nenhum vídeo salvo para este exercício ainda.</p>`}
