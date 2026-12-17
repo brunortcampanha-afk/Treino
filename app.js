@@ -77,7 +77,10 @@ const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!pla
   plan.days.sort((a,b)=>dayOrd(a)-dayOrd(b))}},
  // v4: pilates de férias, a quinta vira braços/ombros/panturrilha (só se ainda for a aula de pilates sem edição)
  {v:4,run(plan,tpl){const i=plan.days.findIndex(d=>d.key==="qui"),d=tpl.days.find(x=>x.key==="qui");
-  if(i>=0&&d&&plan.days[i].ex.every(e=>e.id==="pil-qui"))plan.days[i]=JSON.parse(JSON.stringify(d))}}]};
+  if(i>=0&&d&&plan.days[i].ex.every(e=>e.id==="pil-qui"))plan.days[i]=JSON.parse(JSON.stringify(d))}},
+ // v5: segunda panturrilha (sentado) na quinta
+ {v:5,run(plan,tpl){const d=plan.days.find(d=>d.key==="qui"),n=tpl.days.find(x=>x.key==="qui").ex.find(e=>e.id==="q8");
+  if(d&&n&&d.ex.some(e=>e.id==="q7")&&!d.ex.some(e=>e.id==="q8"))d.ex.splice(d.ex.findIndex(e=>e.id==="q7")+1,0,JSON.parse(JSON.stringify(n)))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];

@@ -949,17 +949,29 @@ window.TEMPLATES={
       ],
       "alts": [
        {
-        "n": "Panturrilha sentado",
-        "dica": "Mesma execução.",
-        "c": null,
-        "u": "kg"
-       },
-       {
         "n": "Panturrilha no leg press",
         "dica": "Pontas dos pés na plataforma.",
         "c": null,
         "u": "kg"
        }
+      ]
+     },
+     {
+      "id": "q8",
+      "n": "Panturrilha sentado",
+      "s": 3,
+      "r": "15–20",
+      "d": 45,
+      "c": null,
+      "u": "kg",
+      "ref": "Anote o total das anilhas (os dois lados). A máquina já parte de 11,3 kg.",
+      "dica": "Apoio sobre as coxas, ponta dos pés na plataforma. Desce o calcanhar até alongar, sobe e segura 1s.",
+      "ok": [
+       "Amplitude completa."
+      ],
+      "cu": [
+       "Sem quicar.",
+       "Trave a máquina antes de sair."
       ]
      }
     ]
