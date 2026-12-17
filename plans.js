@@ -734,22 +734,232 @@ window.TEMPLATES={
    {
     "key": "qui",
     "dia": "Quinta",
-    "nome": "Pilates",
+    "nome": "Braços, ombros e panturrilha",
     "ex": [
      {
-      "id": "pil-qui",
-      "n": "Aula de pilates",
+      "id": "q0",
+      "n": "Aquecimento",
       "s": 1,
-      "r": "50 min",
+      "r": "6 min",
       "d": 0,
-      "dica": "Aula com a professora, cerca de 50 min. Avise sobre o treino da véspera e do dia seguinte para ela ajustar a intensidade.",
+      "dica": "Bike ou esteira leve + círculos de ombro e tornozelo.",
       "ok": [
-       "Foque na respiração e no controle do centro (core): ajuda direto na estabilidade em cima da prancha.",
-       "Aproveite para trabalhar mobilidade de quadril, ombro e coluna torácica."
+       "Comece leve."
       ],
       "cu": [
-       "Se a lombar ou o ombro estiverem cansados da musculação, peça para a professora adaptar.",
-       "Não force amplitude além do confortável."
+       "Faça uma série bem leve antes do primeiro exercício."
+      ]
+     },
+     {
+      "id": "q1",
+      "n": "Elevação lateral",
+      "s": 4,
+      "r": "12–15",
+      "d": 60,
+      "c": 6,
+      "u": "kg cada mão",
+      "dica": "Sobe até a altura do ombro, desce em 2s. Pare 2 reps antes da falha.",
+      "ok": [
+       "Cotovelo levemente dobrado."
+      ],
+      "cu": [
+       "Sem balançar o tronco."
+      ],
+      "alts": [
+       {
+        "n": "Elevação lateral na polia",
+        "dica": "Um braço por vez.",
+        "c": 5,
+        "u": "kg"
+       },
+       {
+        "n": "Elevação lateral na máquina",
+        "dica": "Mesma execução.",
+        "c": null,
+        "u": "kg"
+       }
+      ]
+     },
+     {
+      "id": "q2",
+      "n": "Crucifixo invertido",
+      "s": 3,
+      "r": "12–15",
+      "d": 60,
+      "c": null,
+      "u": "kg",
+      "ref": "Ache a carga que deixa 2 reps de sobra.",
+      "dica": "Abre os braços até a linha dos ombros. Ombro posterior.",
+      "ok": [
+       "Tronco firme."
+      ],
+      "cu": [
+       "Sem impulso."
+      ],
+      "alts": [
+       {
+        "n": "Crucifixo invertido com halteres",
+        "dica": "Tronco inclinado, abre os braços.",
+        "c": 5,
+        "u": "kg cada mão"
+       },
+       {
+        "n": "Face pull no cabo",
+        "dica": "Puxa a corda até o rosto.",
+        "c": 10,
+        "u": "kg"
+       }
+      ]
+     },
+     {
+      "id": "q3",
+      "n": "Rosca direta com barra W",
+      "s": 3,
+      "r": "10",
+      "d": 75,
+      "c": null,
+      "u": "kg",
+      "ref": "Ache a carga que deixa 2 reps de sobra.",
+      "dica": "Cotovelos colados ao corpo, desce em 2s.",
+      "ok": [
+       "Punhos firmes."
+      ],
+      "cu": [
+       "Não jogue o quadril."
+      ],
+      "alts": [
+       {
+        "n": "Rosca direta com halteres",
+        "dica": "Palmas para cima.",
+        "c": 10,
+        "u": "kg cada mão"
+       },
+       {
+        "n": "Rosca no cabo",
+        "dica": "Cotovelo fixo.",
+        "c": 20,
+        "u": "kg"
+       }
+      ]
+     },
+     {
+      "id": "q4",
+      "n": "Rosca inclinada",
+      "s": 2,
+      "r": "12",
+      "d": 60,
+      "c": 8,
+      "u": "kg cada mão",
+      "dica": "Banco a 45°, sobe sem mover o cotovelo.",
+      "ok": [
+       "Alongue bem embaixo."
+      ],
+      "cu": [
+       "Se sentir o ombro, suba o encosto."
+      ],
+      "alts": [
+       {
+        "n": "Rosca concentrada",
+        "dica": "Cotovelo na coxa.",
+        "c": 10,
+        "u": "kg"
+       },
+       {
+        "n": "Rosca alternada",
+        "dica": "Um braço por vez.",
+        "c": 10,
+        "u": "kg cada mão"
+       }
+      ]
+     },
+     {
+      "id": "q5",
+      "n": "Tríceps francês com halter",
+      "s": 3,
+      "r": "12",
+      "d": 60,
+      "c": 12,
+      "u": "kg",
+      "dica": "Um halter nas duas mãos, desce atrás da cabeça.",
+      "ok": [
+       "Cotovelos apontando para cima."
+      ],
+      "cu": [
+       "Só o antebraço se move."
+      ],
+      "alts": [
+       {
+        "n": "Tríceps francês na polia",
+        "dica": "Cotovelos fechados.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Tríceps corda no pulley",
+        "dica": "Abre a corda no final.",
+        "c": 21,
+        "u": "kg"
+       }
+      ]
+     },
+     {
+      "id": "q6",
+      "n": "Tríceps testa",
+      "s": 2,
+      "r": "10",
+      "d": 75,
+      "c": null,
+      "u": "kg",
+      "ref": "Ache a carga que deixa 2 reps de sobra.",
+      "dica": "Deitado, desce até a testa com controle.",
+      "ok": [
+       "Cotovelos fechados."
+      ],
+      "cu": [
+       "Se incomodar o cotovelo, troque."
+      ],
+      "alts": [
+       {
+        "n": "Tríceps com barra W na polia",
+        "dica": "Cotovelos colados.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Mergulho no banco",
+        "dica": "Desce até 90° no cotovelo."
+       }
+      ]
+     },
+     {
+      "id": "q7",
+      "n": "Panturrilha em pé",
+      "s": 4,
+      "r": "15",
+      "d": 45,
+      "c": null,
+      "u": "kg",
+      "ref": "Ache a carga que deixa 2 reps de sobra.",
+      "dica": "Sobe na ponta dos pés, segura 1s, desce alongando.",
+      "ok": [
+       "Amplitude completa."
+      ],
+      "cu": [
+       "Sem quicar."
+      ],
+      "alts": [
+       {
+        "n": "Panturrilha sentado",
+        "dica": "Mesma execução.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Panturrilha no leg press",
+        "dica": "Pontas dos pés na plataforma.",
+        "c": null,
+        "u": "kg"
+       }
       ]
      }
     ]

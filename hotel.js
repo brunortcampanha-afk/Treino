@@ -64,5 +64,5 @@ const quinta={key:"hotel-qui",extra:"qui",ate:"2026-12-11",tab:"🏨 Qui",dia:"Q
 ]};
 
 window.TEMPLATES.bruno.extras=[terca,quinta];
-window.TEMPLATES.bruno.versao=3;
+window.TEMPLATES.bruno.versao=4;
 })();

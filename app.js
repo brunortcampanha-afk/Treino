@@ -74,7 +74,10 @@ const tplKey=m=>m.modelo||(m.nome||"").trim().toLowerCase(); // sem modelo defin
 const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!plan.days.some(d=>d.key===k)){const d=tpl.days.find(x=>x.key===k);if(d)plan.days.push(JSON.parse(JSON.stringify(d)))}}
   const ord=["seg","ter","qua","qui","sex","sab","dom"];plan.days.sort((a,b)=>ord.indexOf(a.key)-ord.indexOf(b.key))}},
  {v:3,run(plan,tpl){for(const x of(tpl.extras||[])){if(!plan.days.some(d=>d.key===x.key))plan.days.push(JSON.parse(JSON.stringify(x)))}
-  plan.days.sort((a,b)=>dayOrd(a)-dayOrd(b))}}]};
+  plan.days.sort((a,b)=>dayOrd(a)-dayOrd(b))}},
+ // v4: pilates de férias, a quinta vira braços/ombros/panturrilha (só se ainda for a aula de pilates sem edição)
+ {v:4,run(plan,tpl){const i=plan.days.findIndex(d=>d.key==="qui"),d=tpl.days.find(x=>x.key==="qui");
+  if(i>=0&&d&&plan.days[i].ex.every(e=>e.id==="pil-qui"))plan.days[i]=JSON.parse(JSON.stringify(d))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];
