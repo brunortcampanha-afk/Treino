@@ -466,7 +466,7 @@ vidInput.onchange=async()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vi
 <video src="${url}" controls playsinline style="width:100%;max-height:40vh;border-radius:14px;background:#000;margin-top:8px"></video>
 <label class="field"><span>Quer perguntar algo sobre a execução? (opcional)</span><textarea id="vtxt" placeholder="Ex.: senti a lombar no fim, a amplitude está boa?"></textarea></label>
 <p class="ref" id="vst">Preparando o vídeo…</p><div class="bar"><i id="vbar" style="width:0%"></i></div>
-<button class="big" id="vsave" disabled>Aguarde…</button><button class="btn" id="vsend" disabled style="width:100%;margin-bottom:8px">Enviar ao Claude</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>`;
+<button class="big" id="vsend" disabled>Aguarde…</button><button class="btn" id="vsave" disabled style="width:100%;margin-bottom:8px">Só salvar</button><button class="big ghost" data-close style="margin-top:0">Cancelar</button>`;
   $("sheet").classList.add("show");
   let out=f,ext=(f.name.split(".").pop()||"mp4").toLowerCase(),type=f.type||"video/mp4";
   if(f.size>8*1048576){
@@ -476,13 +476,16 @@ vidInput.onchange=async()=>{const f=vidInput.files&&vidInput.files[0];if(!f||!vi
   }
   if(!$("vsend"))return; // fechou a janela
   const file=new File([out],asciiName(e.n)+"."+ext,{type});
-  $("vbar").style.width="100%";$("vst").textContent=`Pronto: ${MB(file.size)}. Salve no app (fica neste celular) ou envie ao Claude.`;
-  const sv=$("vsave");sv.disabled=false;sv.textContent="Salvar no app";
-  sv.onclick=async()=>{sv.disabled=true;try{await vidPut({u:me.id,n:e.n,exId:e.id,t:Date.now(),dia:V.day,nome:curDay().nome,presc:prescr(e),carga:e.u&&carga(e,S)!=null?fmtNum(carga(e,S))+" "+e.u:"",note:$("vtxt").value.trim(),file});
-    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
-    $("sheet").classList.remove("show");toast("Vídeo salvo no app")}catch(err){sv.disabled=false;toast("Não consegui salvar: "+(err&&err.name||"erro"))}};
-  const b=$("vsend");b.disabled=false;
-  b.onclick=async()=>{const q=$("vtxt").value.trim();const text=`Analise minha execução no vídeo.
+  $("vbar").style.width="100%";$("vst").textContent=`Pronto: ${MB(file.size)}. O vídeo fica salvo neste celular.`;
+  let saving=null; // salva uma vez só, mesmo se tocar de novo
+  const save=()=>saving||(saving=vidPut({u:me.id,n:e.n,exId:e.id,t:Date.now(),dia:V.day,nome:curDay().nome,presc:prescr(e),carga:e.u&&carga(e,S)!=null?fmtNum(carga(e,S))+" "+e.u:"",note:$("vtxt").value.trim(),file})
+    .then(()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}return true})
+    .catch(err=>{saving=null;toast("Não consegui salvar: "+(err&&err.name||"erro"));return false}));
+  const sv=$("vsave");sv.disabled=false;
+  sv.onclick=async()=>{sv.disabled=true;if(await save()){$("sheet").classList.remove("show");toast("Vídeo salvo no app")}else sv.disabled=false};
+  const b=$("vsend");b.disabled=false;b.textContent="Salvar e enviar ao Claude";
+  b.onclick=async()=>{const q=$("vtxt").value.trim();save(); // sem await: o compartilhar precisa sair no mesmo toque
+    const text=`Analise minha execução no vídeo, como um personal trainer: o que está bom, até 3 pontos a corrigir (com como corrigir), se há risco para articulação ou coluna e uma dica para o próximo treino. Seja curto.
 Treino: ${cabecalho()}
 Exercício: ${e.n}${e.swapped?" (substituto de "+e.orig+")":""} · ${prescr(e)}${e.u&&carga(e,S)!=null?" · "+fmtNum(carga(e,S))+" "+e.u:""}${q?"\nDúvida: "+q:""}`;
     const t0=Date.now();let why="sem suporte a arquivo";
