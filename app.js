@@ -308,8 +308,13 @@ ${e.ajustes&&!ro?`<button class="swap fix" data-act="fix">⚠ Corrigir</button>`
 function repsRow(e,d){
   const tm=workSecs(e)>0,saved=((sess(S,d.key).reps||{})[e.id])||[],m=String(e.r).match(/\d+/),ph=m?m[0]:"";
   const cs=((sess(S,d.key).cs||{})[e.id])||[],c=carga(e,S);
-  const loads=e.u?`<div class="reps" aria-label="Carga por série"><span>Carga</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="decimal" step="0.5" min="0" data-cs="${k}" placeholder="${c==null?"":esc(c)}" value="${cs[k]==null?"":esc(cs[k])}" aria-label="Carga da série ${k+1}">`).join("")}</div>`:"";
+  const loads=e.u?`<div class="reps" aria-label="Carga por série"><span>Carga</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="decimal" step="0.5" min="0" data-cs="${k}" placeholder="${c==null?"":esc(c)}" value="${cs[k]!=null?esc(cs[k]):(c==null?"":esc(c))}" aria-label="Carga da série ${k+1}">`).join("")}</div>`:"";
   return loads+`<div class="reps" aria-label="${tm?"Segundos":"Repetições"} por série"><span>${tm?"Segundos":"Reps"}</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="numeric" min="0" data-rep="${k}" placeholder="${esc(ph)}" value="${saved[k]==null?"":esc(saved[k])}" aria-label="${tm?"Segundos":"Repetições"} da série ${k+1}">`).join("")}</div>`;
+}
+// Muda a carga principal: as séries sem carga própria acompanham (valor e dica); as editadas à mão ficam como estão
+function syncCs(card,e,v){
+  const saved=((sess(S,V.day).cs||{})[e.id])||[];
+  card.querySelectorAll("[data-cs]").forEach(i=>{i.placeholder=v==null?"":v;if(saved[+i.dataset.cs]==null)i.value=v==null?"":v});
 }
 // Séries de aquecimento: ficam à parte, não contam como série de trabalho
 function aqRow(e,d){
@@ -357,7 +362,7 @@ document.addEventListener("click",ev=>{
   if(a==="all"){setDone(e,n>=e.s?0:e.s);if(n<e.s)stopTimer();return}
   if(a==="set"){const k=+b.dataset.k,nn=k<n?k:k+1;setDone(e,nn);if(nn>n&&nn<e.s&&e.d)startRest(e);else if(nn>=e.s)stopTimer();return}
   if(a==="plus"||a==="minus"){const inp=card.querySelector("input"),step=String(e.u).includes("mão")?1:2.5;let v=parseFloat(inp.value);if(isNaN(v))v=0;
-    v=Math.max(0,Math.round((v+(a==="plus"?step:-step))*10)/10);inp.value=v;S.cargas[e.ck]=v;saveState();card.querySelectorAll("[data-cs]").forEach(i=>i.placeholder=v)}
+    v=Math.max(0,Math.round((v+(a==="plus"?step:-step))*10)/10);inp.value=v;S.cargas[e.ck]=v;saveState();syncCs(card,e,v)}
 });
 document.addEventListener("change",ev=>{
   if(V.tab!=="treino"||V.who!==me.id)return;const inp=ev.target;
@@ -370,7 +375,7 @@ document.addEventListener("change",ev=>{
   if(inp.tagName==="INPUT"&&inp.dataset.rep!=null){const card=inp.closest(".ex"),s=sess(S,V.day);s.reps=s.reps||{};const a=s.reps[card.dataset.id]=s.reps[card.dataset.id]||[];
     a[+inp.dataset.rep]=inp.value===""?null:Math.max(0,parseInt(inp.value)||0);saveState();return}if(inp.tagName!=="INPUT"||!inp.closest(".load"))return;
   const e=act(curDay().ex.find(x=>x.id===inp.closest(".ex").dataset.id),S),v=parseFloat(String(inp.value).replace(",","."));
-  S.cargas[e.ck]=isNaN(v)?null:v;saveState();inp.closest(".ex").querySelectorAll("[data-cs]").forEach(i=>i.placeholder=isNaN(v)?"":v);
+  S.cargas[e.ck]=isNaN(v)?null:v;saveState();syncCs(inp.closest(".ex"),e,isNaN(v)?null:v);
 });
 function openSwap(e0){
   const cur=(S.troca||{})[e0.id]||0,opts=[{n:e0.n,c:e0.c,u:e0.u,lab:"Original"},...e0.alts.map(a=>({...a,lab:"Substituto"}))];
