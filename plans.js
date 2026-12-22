@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 8,
+  "versao": 9,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -475,6 +475,37 @@ window.TEMPLATES={
        {
         "n": "Abdução deitado de lado",
         "dica": "Perna de cima sobe sem girar o quadril."
+       }
+      ]
+     },
+     {
+      "id": "ter8",
+      "n": "Cadeira adutora",
+      "s": 3,
+      "r": "15",
+      "d": 60,
+      "c": null,
+      "u": "kg",
+      "dica": "Sentado com as costas apoiadas, pernas abertas nos apoios. Fecha as pernas apertando a parte interna da coxa e volta em 2s.",
+      "ok": [
+       "Costas coladas no encosto, quadril firme.",
+       "Controle a volta, sem deixar as anilhas baterem.",
+       "Faça logo depois da abdutora: um músculo equilibra o outro."
+      ],
+      "cu": [
+       "Abertura inicial confortável: não force além do que a virilha aceita.",
+       "Sem impulso do tronco."
+      ],
+      "alts": [
+       {
+        "n": "Adução no cabo com caneleira",
+        "dica": "Um lado por vez, a perna cruza à frente da outra.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Adução com bola entre os joelhos",
+        "dica": "Deitado ou sentado, aperta a bola e segura 2s."
        }
       ]
      },

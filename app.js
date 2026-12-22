@@ -88,7 +88,10 @@ const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!pla
   if(i>=0&&d&&plan.days[i].ex.every(e=>e.id==="pil-ter"))plan.days[i]=JSON.parse(JSON.stringify(d))}},
  // v8: panturrilha na terça (só se a terça ainda for a do modelo v7, e sem repetir)
  {v:8,run(plan,tpl){const d=plan.days.find(x=>x.key==="ter"),n=tpl.days.find(x=>x.key==="ter").ex.find(e=>e.id==="ter7");
-  if(d&&n&&d.ex.some(e=>e.id==="ter4")&&!d.ex.some(e=>e.id==="ter7")){d.ex.splice(d.ex.findIndex(e=>e.id==="ter4")+1,0,JSON.parse(JSON.stringify(n)));if(d.nome==="Glúteo, peito e core")d.nome="Glúteo, peito, panturrilha e core"}}}]};
+  if(d&&n&&d.ex.some(e=>e.id==="ter4")&&!d.ex.some(e=>e.id==="ter7")){d.ex.splice(d.ex.findIndex(e=>e.id==="ter4")+1,0,JSON.parse(JSON.stringify(n)));if(d.nome==="Glúteo, peito e core")d.nome="Glúteo, peito, panturrilha e core"}}},
+ // v9: cadeira adutora na terça, logo depois da abdutora
+ {v:9,run(plan,tpl){const d=plan.days.find(x=>x.key==="ter"),n=tpl.days.find(x=>x.key==="ter").ex.find(e=>e.id==="ter8");
+  if(d&&n&&d.ex.some(e=>e.id==="ter4")&&!d.ex.some(e=>e.id==="ter8"))d.ex.splice(d.ex.findIndex(e=>e.id==="ter4")+1,0,JSON.parse(JSON.stringify(n)))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];
