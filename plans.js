@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 6,
+  "versao": 7,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -317,22 +317,225 @@ window.TEMPLATES={
    {
     "key": "ter",
     "dia": "Terça",
-    "nome": "Pilates",
+    "nome": "Glúteo, peito e core",
     "ex": [
      {
-      "id": "pil-ter",
-      "n": "Aula de pilates",
+      "id": "ter0",
+      "n": "Aquecimento",
       "s": 1,
-      "r": "50 min",
+      "r": "6 min",
       "d": 0,
-      "dica": "Aula com a professora, cerca de 50 min. Avise sobre o treino da véspera e do dia seguinte para ela ajustar a intensidade.",
+      "dica": "Bike leve 4 min + mobilidade de quadril e ombro. Antes de carregar, faça 10 pontes de glúteo no chão e 10 aberturas de quadril deitado de lado.",
       "ok": [
-       "Foque na respiração e no controle do centro (core): ajuda direto na estabilidade em cima da prancha.",
-       "Aproveite para trabalhar mobilidade de quadril, ombro e coluna torácica."
+       "Comece leve e aumente o ritmo aos poucos.",
+       "Sinta o glúteo \"ligar\" nas pontes antes da elevação pélvica."
       ],
       "cu": [
-       "Se a lombar ou o ombro estiverem cansados da musculação, peça para a professora adaptar.",
-       "Não force amplitude além do confortável."
+       "Não pule: com o quadril frio o esforço vai para a lombar."
+      ]
+     },
+     {
+      "id": "ter1",
+      "n": "Elevação pélvica",
+      "s": 4,
+      "r": "10",
+      "d": 90,
+      "c": null,
+      "u": "kg",
+      "ref": "Ache a carga que deixa 2 reps de sobra: amanhã tem Wake de resistência.",
+      "dica": "Costas apoiadas no banco na altura das escápulas, barra (ou halter) no quadril. Sobe até o corpo ficar reto do joelho ao ombro e segura 1s.",
+      "ok": [
+       "Queixo no peito, costelas fechadas, olhar à frente.",
+       "Pés na largura do quadril; no topo a canela fica vertical.",
+       "Empurre o chão com o calcanhar e aperte o glúteo em cima."
+      ],
+      "cu": [
+       "Não arqueie a lombar para subir mais: o movimento é do glúteo.",
+       "Use a almofada na barra para proteger o quadril."
+      ],
+      "alts": [
+       {
+        "n": "Elevação pélvica na máquina",
+        "dica": "Mesma execução, segura 1s em cima.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Elevação pélvica com halter",
+        "dica": "Halter no quadril, costas no banco.",
+        "c": 20,
+        "u": "kg"
+       },
+       {
+        "n": "Coice na polia com caneleira",
+        "dica": "Um lado por vez, sobe a perna sem arquear a lombar.",
+        "c": null,
+        "u": "kg"
+       }
+      ]
+     },
+     {
+      "id": "ter2",
+      "n": "Crucifixo na máquina (peck deck)",
+      "s": 3,
+      "r": "12",
+      "d": 60,
+      "c": null,
+      "u": "kg",
+      "ref": "Peito foi treinado ontem no supino: aqui o foco é sentir o músculo, não a carga.",
+      "dica": "Banco ajustado para o cotovelo ficar na altura do ombro. Fecha os braços apertando o peito e volta em 2s.",
+      "ok": [
+       "Escápulas coladas no encosto, peito aberto.",
+       "Cotovelos levemente dobrados, como num abraço."
+      ],
+      "cu": [
+       "Não deixe os cotovelos irem muito para trás na volta: sobrecarrega a frente do ombro.",
+       "É isolamento: se precisar jogar o tronco, a carga está alta."
+      ],
+      "alts": [
+       {
+        "n": "Crossover no cabo (polia alta)",
+        "dica": "Puxa as mãos para baixo e à frente do peito, segura 1s.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Crucifixo com halteres no banco reto",
+        "dica": "Desce até sentir alongar o peito, cotovelo levemente dobrado.",
+        "c": null,
+        "u": "kg cada mão"
+       },
+       {
+        "n": "Crucifixo inclinado com halteres",
+        "dica": "Banco a 30°, mesma execução.",
+        "c": null,
+        "u": "kg cada mão"
+       }
+      ]
+     },
+     {
+      "id": "ter3",
+      "n": "Flexora deitada",
+      "s": 3,
+      "r": "12",
+      "d": 75,
+      "c": null,
+      "u": "kg",
+      "ref": "Referência do plano: 45 kg. Deixe 3 reps de sobra: segunda teve terra romeno e amanhã tem afundo.",
+      "dica": "Quadril colado no banco, sobe forte até o calcanhar quase tocar o glúteo e desce em 3s.",
+      "ok": [
+       "Quadril não sai do banco.",
+       "Pés puxados (dedos em direção ao joelho)."
+      ],
+      "cu": [
+       "Se o quadril subir, a carga está alta.",
+       "Câimbra atrás da coxa: pare e alongue antes de continuar."
+      ],
+      "alts": [
+       {
+        "n": "Flexora sentada",
+        "dica": "Sobe forte, desce em 3s.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Flexão de joelho com bola suíça",
+        "dica": "Deitado, calcanhares na bola, sobe o quadril e puxa a bola."
+       }
+      ]
+     },
+     {
+      "id": "ter4",
+      "n": "Cadeira abdutora",
+      "s": 3,
+      "r": "15",
+      "d": 60,
+      "c": null,
+      "u": "kg",
+      "dica": "Tronco levemente inclinado à frente (puxa o trabalho para o glúteo médio), abre as pernas até onde for confortável e volta em 2s.",
+      "ok": [
+       "Inclinar o tronco à frente foca o glúteo.",
+       "Controle a volta, sem deixar as anilhas baterem."
+      ],
+      "cu": [
+       "Sem impulso do tronco.",
+       "Se a virilha incomodar, reduza a amplitude."
+      ],
+      "alts": [
+       {
+        "n": "Abdução no cabo com caneleira",
+        "dica": "Um lado por vez, perna sobe de lado sem girar o quadril.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Caminhada lateral com mini-band",
+        "dica": "Joelho levemente dobrado, passos curtos e firmes."
+       },
+       {
+        "n": "Abdução deitado de lado",
+        "dica": "Perna de cima sobe sem girar o quadril."
+       }
+      ]
+     },
+     {
+      "id": "ter5",
+      "n": "Elevação de pernas",
+      "s": 3,
+      "r": "12",
+      "d": 60,
+      "dica": "Na paralela (apoio nos antebraços) ou deitado: sobe os joelhos (ou as pernas esticadas) até o quadril e desce devagar, sem balançar.",
+      "ok": [
+       "No final, incline a pelve para cima: é isso que trabalha o abdômen inferior.",
+       "Desça em 2s."
+      ],
+      "cu": [
+       "Se a lombar arquear ou o corpo balançar, dobre os joelhos.",
+       "Ombros longe das orelhas na paralela."
+      ],
+      "alts": [
+       {
+        "n": "Elevação de pernas deitado",
+        "dica": "Lombar colada no chão, desce até quase tocar."
+       },
+       {
+        "n": "Joelho ao peito no banco",
+        "dica": "Deitado no banco, puxa os joelhos e tira o quadril do banco."
+       },
+       {
+        "n": "Dead bug",
+        "dica": "Braço e perna opostos descem devagar, lombar colada no chão."
+       }
+      ]
+     },
+     {
+      "id": "ter6",
+      "n": "Caminhada inclinada",
+      "s": 1,
+      "r": "30 min",
+      "d": 0,
+      "dica": "Esteira com inclinação de 6–10% e velocidade de caminhada forte (conversa curta, mas possível). Sem esteira: bike ou elíptico no mesmo esforço.",
+      "ok": [
+       "Ritmo constante, sem segurar no corrimão.",
+       "Beba água."
+      ],
+      "cu": [
+       "Se faltar tempo, faça 20 min: é melhor que pular.",
+       "Joelho ou tornozelo reclamando: troque pela bike."
+      ],
+      "alts": [
+       {
+        "n": "Bike",
+        "dica": "Ritmo moderado, 30 min."
+       },
+       {
+        "n": "Elíptico",
+        "dica": "Ritmo moderado, 30 min."
+       },
+       {
+        "n": "Escada (stepper)",
+        "dica": "Ritmo moderado, 20 min."
+       }
       ]
      }
     ]
