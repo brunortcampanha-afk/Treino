@@ -91,7 +91,10 @@ const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!pla
   if(d&&n&&d.ex.some(e=>e.id==="ter4")&&!d.ex.some(e=>e.id==="ter7")){d.ex.splice(d.ex.findIndex(e=>e.id==="ter4")+1,0,JSON.parse(JSON.stringify(n)));if(d.nome==="Glúteo, peito e core")d.nome="Glúteo, peito, panturrilha e core"}}},
  // v9: cadeira adutora na terça, logo depois da abdutora
  {v:9,run(plan,tpl){const d=plan.days.find(x=>x.key==="ter"),n=tpl.days.find(x=>x.key==="ter").ex.find(e=>e.id==="ter8");
-  if(d&&n&&d.ex.some(e=>e.id==="ter4")&&!d.ex.some(e=>e.id==="ter8"))d.ex.splice(d.ex.findIndex(e=>e.id==="ter4")+1,0,JSON.parse(JSON.stringify(n)))}}]};
+  if(d&&n&&d.ex.some(e=>e.id==="ter4")&&!d.ex.some(e=>e.id==="ter8"))d.ex.splice(d.ex.findIndex(e=>e.id==="ter4")+1,0,JSON.parse(JSON.stringify(n)))}},
+ // v10: abdominal crunch na máquina na terça, depois da elevação de pernas
+ {v:10,run(plan,tpl){const d=plan.days.find(x=>x.key==="ter"),n=tpl.days.find(x=>x.key==="ter").ex.find(e=>e.id==="ter9");
+  if(d&&n&&d.ex.some(e=>e.id==="ter5")&&!d.ex.some(e=>e.id==="ter9"))d.ex.splice(d.ex.findIndex(e=>e.id==="ter5")+1,0,JSON.parse(JSON.stringify(n)))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];

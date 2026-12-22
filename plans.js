@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 9,
+  "versao": 10,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -572,6 +572,37 @@ window.TEMPLATES={
         "dica": "Braço e perna opostos descem devagar, lombar colada no chão."
        }
       ]
+     },
+     {
+      "id": "ter9",
+      "n": "Abdominal crunch na máquina",
+      "s": 3,
+      "r": "12",
+      "d": 60,
+      "c": 59,
+      "u": "kg",
+      "dica": "Enrole o tronco devagar, sem puxar com os braços.",
+      "ok": [
+       "Enrole o tronco aproximando as costelas do quadril.",
+       "Solte o ar ao descer e volte devagar."
+      ],
+      "cu": [
+       "Não puxe com os braços nem com o pescoço.",
+       "Movimento curto e controlado vale mais que carga."
+      ],
+      "alts": [
+       {
+        "n": "Abdominal supra no solo",
+        "dica": "Enrole o tronco, sem puxar o pescoço."
+       },
+       {
+        "n": "Abdominal na polia ajoelhado",
+        "dica": "Enrole o tronco puxando a corda para baixo.",
+        "c": 30,
+        "u": "kg"
+       }
+      ],
+      "ref": "Mesma carga de sexta como ponto de partida; ajuste para sobrar 2 reps."
      },
      {
       "id": "ter6",
