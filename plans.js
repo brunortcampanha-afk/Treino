@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 10,
+  "versao": 11,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -549,14 +549,14 @@ window.TEMPLATES={
       "s": 3,
       "r": "12",
       "d": 60,
-      "dica": "Na paralela (apoio nos antebraços) ou deitado: sobe os joelhos (ou as pernas esticadas) até o quadril e desce devagar, sem balançar.",
+      "dica": "Deitado no chão ou na paralela, com caneleira no tornozelo (anote os kg). Sobe as pernas até o quadril e desce devagar, sem balançar. Sem caneleira, deixe a carga em branco.",
       "ok": [
-       "No final, incline a pelve para cima: é isso que trabalha o abdômen inferior.",
-       "Desça em 2s."
+       "Lombar colada no chão; no final, incline a pelve para cima: é isso que trabalha o abdômen inferior.",
+       "Desça em 2s, sem soltar as pernas."
       ],
       "cu": [
-       "Se a lombar arquear ou o corpo balançar, dobre os joelhos.",
-       "Ombros longe das orelhas na paralela."
+       "Se a lombar arquear ou o corpo balançar, tire a caneleira ou dobre os joelhos.",
+       "Com carga, comece leve e suba aos poucos."
       ],
       "alts": [
        {
@@ -571,7 +571,9 @@ window.TEMPLATES={
         "n": "Dead bug",
         "dica": "Braço e perna opostos descem devagar, lombar colada no chão."
        }
-      ]
+      ],
+      "c": null,
+      "u": "kg"
      },
      {
       "id": "ter9",
