@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 7,
+  "versao": 8,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -317,7 +317,7 @@ window.TEMPLATES={
    {
     "key": "ter",
     "dia": "Terça",
-    "nome": "Glúteo, peito e core",
+    "nome": "Glúteo, peito, panturrilha e core",
     "ex": [
      {
       "id": "ter0",
@@ -475,6 +475,40 @@ window.TEMPLATES={
        {
         "n": "Abdução deitado de lado",
         "dica": "Perna de cima sobe sem girar o quadril."
+       }
+      ]
+     },
+     {
+      "id": "ter7",
+      "n": "Panturrilha no leg press",
+      "s": 4,
+      "r": "15",
+      "d": 45,
+      "c": null,
+      "u": "kg",
+      "dica": "Só os pés na parte de baixo da plataforma, joelhos quase estendidos (sem travar). Empurra com a ponta dos pés, sobe o máximo, segura 1s e desce alongando.",
+      "ok": [
+       "Amplitude completa: desce até alongar a panturrilha e sobe na ponta dos pés.",
+       "Joelhos parados: só o tornozelo se move.",
+       "Segura 1s no topo."
+      ],
+      "cu": [
+       "Não trave os joelhos em cima.",
+       "Se o pé escorregar da plataforma, reduza a carga.",
+       "Comece leve: amanhã tem afundo e agachamento isométrico."
+      ],
+      "alts": [
+       {
+        "n": "Panturrilha unilateral no degrau",
+        "dica": "Ponta do pé no degrau, uma perna por vez, com halter na mão do mesmo lado. Desce alongando e sobe na ponta.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Panturrilha no smith",
+        "dica": "Ponta dos pés num step sob a barra, mesma execução.",
+        "c": null,
+        "u": "kg"
        }
       ]
      },
