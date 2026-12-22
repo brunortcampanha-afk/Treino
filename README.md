@@ -11,4 +11,4 @@ App de treino (PWA) para usar no celular durante a academia.
 - **Editor** para cada um ajustar o próprio treino.
 - Funciona sem internet e sincroniza depois.
 
-Arquivos: `index.html`, `app.css`, `app.js`, `plans.js`, `hotel.js`, `lucca.js` (treinos-modelo), `planilha.js` (aba Planilha, usa `vendor/three.module.min.js`), `sw.js`, `schema.sql` (banco).
+Arquivos: `index.html`, `app.css`, `app.js`, `plans.js`, `lucca.js` (treinos-modelo), `planilha.js` (aba Planilha, usa `vendor/three.module.min.js`), `sw.js`, `schema.sql` (banco).
