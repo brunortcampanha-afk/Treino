@@ -123,7 +123,9 @@ async function ensureMyPlan(){
 // ---------- treino: helpers ----------
 const planOf=id=>G.plans[id];
 const stateOf=id=>id===me.id?S:Object.assign(blankState(),G.states[id]||{});
-function act(e,st){const i=(st.troca||{})[e.id]||0,a=i&&e.alts&&e.alts[i-1];return a?{...e,n:a.n,c:a.c??null,u:a.u||null,dica:a.dica,ref:null,ok:null,cu:null,ajustes:null,ck:e.id+"@"+i,swapped:true,orig:e.n}:{...e,ck:e.id}}
+function actBase(e,st){const i=(st.troca||{})[e.id]||0,a=i&&e.alts&&e.alts[i-1];return a?{...e,n:a.n,c:a.c??null,u:a.u||null,dica:a.dica,ref:null,ok:null,cu:null,ajustes:null,ck:e.id+"@"+i,swapped:true,orig:e.n}:{...e,ck:e.id}}
+// prancha frontal não tem lados, mesmo quando substitui um exercício "cada lado"
+function act(e,st){const x=actBase(e,st);return /^prancha( frontal)?$/i.test(x.n)&&/ cada lado/.test(x.r)?{...x,r:x.r.replace(" cada lado","")}:x}
 const carga=(e,st)=>{const k=e.ck||e.id;return k in (st.cargas||{})?st.cargas[k]:e.c};
 const sess=(st,d)=>(st.sessao[d]||(st.sessao[d]={sets:{},inicio:null}));
 const doneN=(st,d,e)=>((st.sessao[d]||{}).sets||{})[e.id]||0;
