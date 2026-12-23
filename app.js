@@ -97,7 +97,10 @@ const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!pla
   if(d&&n&&d.ex.some(e=>e.id==="ter5")&&!d.ex.some(e=>e.id==="ter9"))d.ex.splice(d.ex.findIndex(e=>e.id==="ter5")+1,0,JSON.parse(JSON.stringify(n)))}},
  // v11: elevação de pernas da terça passa a ter carga (caneleira)
  {v:11,run(plan,tpl){const e=(plan.days.find(x=>x.key==="ter")||{ex:[]}).ex.find(x=>x.id==="ter5"),n=tpl.days.find(x=>x.key==="ter").ex.find(x=>x.id==="ter5");
-  if(e&&n&&!e.u){e.u=n.u;e.c=n.c;e.dica=n.dica;e.ok=n.ok;e.cu=n.cu}}}]};
+  if(e&&n&&!e.u){e.u=n.u;e.c=n.c;e.dica=n.dica;e.ok=n.ok;e.cu=n.cu}}},
+ // v12: novos substitutos da prancha lateral (quarta)
+ {v:12,run(plan,tpl){const e=(plan.days.find(x=>x.key==="qua")||{ex:[]}).ex.find(x=>x.id==="c6"),n=tpl.days.find(x=>x.key==="qua").ex.find(x=>x.id==="c6");
+  if(e&&n&&e.n===n.n)e.alts=JSON.parse(JSON.stringify(n.alts))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];
@@ -123,7 +126,7 @@ async function ensureMyPlan(){
 // ---------- treino: helpers ----------
 const planOf=id=>G.plans[id];
 const stateOf=id=>id===me.id?S:Object.assign(blankState(),G.states[id]||{});
-function actBase(e,st){const i=(st.troca||{})[e.id]||0,a=i&&e.alts&&e.alts[i-1];return a?{...e,n:a.n,c:a.c??null,u:a.u||null,dica:a.dica,ref:null,ok:null,cu:null,ajustes:null,ck:e.id+"@"+i,swapped:true,orig:e.n}:{...e,ck:e.id}}
+function actBase(e,st){const i=(st.troca||{})[e.id]||0,a=i&&e.alts&&e.alts[i-1];return a?{...e,r:a.r||e.r,n:a.n,c:a.c??null,u:a.u||null,dica:a.dica,ref:null,ok:null,cu:null,ajustes:null,ck:e.id+"@"+i,swapped:true,orig:e.n}:{...e,ck:e.id}}
 // prancha frontal não tem lados, mesmo quando substitui um exercício "cada lado"
 function act(e,st){const x=actBase(e,st);return /^prancha( frontal)?$/i.test(x.n)&&/ cada lado/.test(x.r)?{...x,r:x.r.replace(" cada lado","")}:x}
 const carga=(e,st)=>{const k=e.ck||e.id;return k in (st.cargas||{})?st.cargas[k]:e.c};
@@ -398,7 +401,7 @@ document.addEventListener("change",ev=>{
 });
 function openSwap(e0){
   const cur=(S.troca||{})[e0.id]||0,opts=[{n:e0.n,c:e0.c,u:e0.u,lab:"Original"},...e0.alts.map(a=>({...a,lab:"Substituto"}))];
-  $("panel").innerHTML=`<h2>Trocar exercício</h2><p class="meta">Mesmas séries, reps e descanso. A carga de cada opção fica salva separada.</p>
+  $("panel").innerHTML=`<h2>Trocar exercício</h2><p class="meta">Mesmas séries e descanso. A carga de cada opção fica salva separada.</p>
 ${opts.map((o,i)=>`<button class="opt${i===cur?" cur":""}" data-swap="${i}" data-id="${esc(e0.id)}"><b>${esc(o.n)}</b><span>${o.lab}${o.u&&o.c!=null?" · "+fmtNum(o.c)+" "+esc(o.u):""}${i===cur?" · em uso":""}</span></button>`).join("")}
 <button class="big ghost" data-close style="margin-top:14px">Cancelar</button>`;$("sheet").classList.add("show");
 }

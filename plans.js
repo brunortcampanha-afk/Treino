@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 11,
+  "versao": 12,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -814,12 +814,25 @@ window.TEMPLATES={
       ],
       "alts": [
        {
-        "n": "Prancha frontal",
-        "dica": "Corpo reto da cabeça ao pé."
+        "n": "Flexão lateral de tronco com halter",
+        "r": "12 cada lado",
+        "c": null,
+        "u": "kg",
+        "dica": "Em pé, halter em uma mão: incline o tronco para o lado do halter e volte devagar. Termine um lado e troque a mão."
        },
        {
-        "n": "Dead bug",
-        "dica": "Deitado, estique braço e perna opostos sem tirar a lombar do chão."
+        "n": "Abdominal na máquina",
+        "r": "15",
+        "c": null,
+        "u": "kg",
+        "dica": "Lombar apoiada, enrole o tronco soltando o ar e volte devagar."
+       },
+       {
+        "n": "Rotação de tronco na máquina",
+        "r": "12 cada lado",
+        "c": null,
+        "u": "kg",
+        "dica": "Quadril parado, gire só o tronco, sem tranco. Carga leve."
        }
       ]
      },
