@@ -100,7 +100,10 @@ const MIGRATIONS={bruno:[{v:2,run(plan,tpl){for(const k of["ter","qui"]){if(!pla
   if(e&&n&&!e.u){e.u=n.u;e.c=n.c;e.dica=n.dica;e.ok=n.ok;e.cu=n.cu}}},
  // v12: novos substitutos da prancha lateral (quarta)
  {v:12,run(plan,tpl){const e=(plan.days.find(x=>x.key==="qua")||{ex:[]}).ex.find(x=>x.id==="c6"),n=tpl.days.find(x=>x.key==="qua").ex.find(x=>x.id==="c6");
-  if(e&&n&&e.n===n.n)e.alts=JSON.parse(JSON.stringify(n.alts))}}]};
+  if(e&&n&&e.n===n.n)e.alts=JSON.parse(JSON.stringify(n.alts))}},
+ // v13: máquina de panturrilha sentado (Matrix 08) como substituto na quinta
+ {v:13,run(plan,tpl){const q=p=>(p.days.find(x=>x.key==="qui")||{ex:[]}).ex.find(x=>x.id==="q7"),e=q(plan),n=q(tpl),a=n&&n.alts.find(x=>x.n.includes("Matrix 08"));
+  if(e&&a&&!(e.alts||[]).some(x=>x.n===a.n))(e.alts||(e.alts=[])).push(JSON.parse(JSON.stringify(a)))}}]};
 async function migrateMyPlan(){
   const plan=G.plans[me.id],mm=myMember();if(!plan||!mm||!tplKey(mm))return;
   const tpl=window.TEMPLATES&&window.TEMPLATES[tplKey(mm)],list=MIGRATIONS[tplKey(mm)]||[];

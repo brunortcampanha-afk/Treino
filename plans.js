@@ -1,7 +1,7 @@
 // Treinos-modelo. O app copia o modelo para o banco no primeiro acesso de cada pessoa.
 window.TEMPLATES={
  "bruno": {
-  "versao": 12,
+  "versao": 13,
   "blocos": {
    "Bloco de resistência": "Cada exercício: 5 séries de 40s, 30s de descanso. Termine as 5 séries antes de passar ao próximo. Use carga em que aguente os 40s inteiros: o objetivo é resistência, como segurar o cabo no wake."
   },
@@ -1265,6 +1265,12 @@ window.TEMPLATES={
        {
         "n": "Panturrilha no leg press",
         "dica": "Pontas dos pés na plataforma.",
+        "c": null,
+        "u": "kg"
+       },
+       {
+        "n": "Panturrilha sentado na máquina (Matrix 08)",
+        "dica": "Ajuste o banco para os joelhos ficarem levemente dobrados. Ponta dos pés na borda da plataforma, desce o calcanhar até alongar, empurra e segura 1s.",
         "c": null,
         "u": "kg"
        }
