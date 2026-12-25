@@ -314,7 +314,7 @@ function renderTreino(){
 <div class="top"><span class="num">${label}</span><div class="ttl"><h3>${esc(e.n)}</h3><p class="meta"><b>${e.s>1?e.s+" × ":""}${esc(e.r)}</b>${e.d?" · descanso "+fmtRest(e.d):""}</p></div>
 ${ro?"":`<button class="chk" data-act="all" aria-label="Marcar ${esc(e.n)} como concluído" aria-pressed="${full}">✓</button>`}</div>
 ${e.u?(ro?`<p class="ro">Carga: <b>${c==null?"—":fmtNum(c)}</b> ${esc(e.u)}</p>`:`<div class="load"><button data-act="minus" aria-label="Diminuir carga">−</button><label><input type="number" inputmode="decimal" step="0.5" min="0" value="${c==null?"":esc(c)}" placeholder="testar" aria-label="Carga de ${esc(e.n)}"><span>${esc(e.u)}</span></label><button data-act="plus" aria-label="Aumentar carga">+</button></div>`):""}
-${e.s>1&&!ro?`<div class="sets">${n<e.s?`<button class="go" data-act="start">▶ ${workSecs(e)?"Iniciar":"Cronômetro"}</button>`:""}${Array.from({length:e.s},(_,k)=>`<button class="set${k<n?" on":""}" data-act="set" data-k="${k}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}</div>`:""}
+${e.s>1&&!ro?`<div class="sets" style="--n:${e.s}">${n<e.s?`<button class="go" data-act="start" aria-label="${workSecs(e)?"Iniciar":"Cronômetro"}">▶</button>`:`<span>Série</span>`}${Array.from({length:e.s},(_,k)=>`<button class="set${k<n?" on":""}" data-act="set" data-k="${k}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}</div>`:""}
 ${e.s>1&&!ro?repsRow(e,d):""}
 ${e.u&&!ro?aqRow(e,d):""}
 ${ro?"":`<div class="acts"><button data-act="video">🎥 Gravar execução</button><button data-act="vids">🎞 Meus vídeos</button><button data-act="relato">💬 Como foi</button></div>`}
@@ -333,8 +333,8 @@ ${e.ajustes&&!ro?`<button class="swap fix" data-act="fix">⚠ Corrigir</button>`
 function repsRow(e,d){
   const tm=workSecs(e)>0,saved=((sess(S,d.key).reps||{})[e.id])||[],m=String(e.r).match(/\d+/),ph=m?m[0]:"";
   const cs=((sess(S,d.key).cs||{})[e.id])||[],c=carga(e,S);
-  const loads=e.u?`<div class="reps" aria-label="Carga por série"><span>Carga</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="decimal" step="0.5" min="0" data-cs="${k}" placeholder="${c==null?"":esc(c)}" value="${cs[k]!=null?esc(cs[k]):(c==null?"":esc(c))}" aria-label="Carga da série ${k+1}">`).join("")}</div>`:"";
-  return loads+`<div class="reps" aria-label="${tm?"Segundos":"Repetições"} por série"><span>${tm?"Segundos":"Reps"}</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="numeric" min="0" data-rep="${k}" placeholder="${esc(ph)}" value="${saved[k]==null?"":esc(saved[k])}" aria-label="${tm?"Segundos":"Repetições"} da série ${k+1}">`).join("")}</div>`;
+  const loads=e.u?`<div class="reps" style="--n:${e.s}" aria-label="Carga por série"><span>Carga</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="decimal" step="0.5" min="0" data-cs="${k}" placeholder="${c==null?"":esc(c)}" value="${cs[k]!=null?esc(cs[k]):(c==null?"":esc(c))}" aria-label="Carga da série ${k+1}">`).join("")}</div>`:"";
+  return loads+`<div class="reps" style="--n:${e.s}" aria-label="${tm?"Segundos":"Repetições"} por série"><span>${tm?"Segundos":"Reps"}</span>${Array.from({length:e.s},(_,k)=>`<input type="number" inputmode="numeric" min="0" data-rep="${k}" placeholder="${esc(ph)}" value="${saved[k]==null?"":esc(saved[k])}" aria-label="${tm?"Segundos":"Repetições"} da série ${k+1}">`).join("")}</div>`;
 }
 // Muda a carga principal: as séries sem carga própria acompanham (valor e dica); as editadas à mão ficam como estão
 function syncCs(card,e,v){
