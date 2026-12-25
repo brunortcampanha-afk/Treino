@@ -4,8 +4,8 @@
    LAYOUT: coluna única, barra de navegação embaixo, cronômetro acima dela */
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap');
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6f5,#0c1215);--card:light-dark(#ffffff,#141c20);--ink:light-dark(#101518,#e8eef0);
---mute:light-dark(#5a666b,#93a2a8);--line:light-dark(#dfe5e3,#25323a);--lake:light-dark(#0f4c5c,#62b6c8);
+--bg:light-dark(#f4f6f5,#3b474e);--card:light-dark(#ffffff,#141c20);--ink:light-dark(#101518,#e8eef0);
+--mute:light-dark(#5a666b,#aab8be);--line:light-dark(#dfe5e3,#25323a);--lake:light-dark(#0f4c5c,#62b6c8);
 --onlake:light-dark(#fff,#0c1215);--acc:light-dark(#e0522a,#ff6b3f);--okbg:light-dark(#e6f3ed,#12251d);
 --ok:light-dark(#1d7a53,#5dc996);--soft:light-dark(#eef2f1,#1b252a);
 --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
